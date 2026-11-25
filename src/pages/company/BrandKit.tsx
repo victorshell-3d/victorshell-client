@@ -47,6 +47,7 @@ export const BrandKit: React.FC = () => {
         backgroundPosition: 'center',
         backgroundAttachment: 'fixed',
         color: 'var(--text-main)',
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif",
       }}
     >
       <Helmet>
@@ -62,10 +63,10 @@ export const BrandKit: React.FC = () => {
             <div>
               <span className="badge" style={{ marginBottom: '0.75rem' }}>DESIGN SYSTEM</span>
             </div>
-            <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, margin: 0 }}>
-              VictorShell <span className="gradient-text">Brand Kit</span>
+            <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 700, margin: 0, letterSpacing: '-0.03em' }}>
+              VictorShell <span className="gradient-text" style={{ fontWeight: 300 }}>Brand Kit</span>
             </h1>
-            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem', fontWeight: 300 }}>
               Live review of logos, actual CSS color tokens, typography, glassmorphism cards, and interactive controls.
             </p>
           </div>
@@ -124,18 +125,20 @@ export const BrandKit: React.FC = () => {
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>3. Typography</h2>
           <div className="glass-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
             <div>
-              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H1 / Display — Space Grotesk</div>
-              <div style={{ fontSize: '2.5rem', fontWeight: 800, lineHeight: 1.15 }}>
-                Immersive <span className="gradient-text">3D Commerce</span>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H1 / Display — Apple Bold + Thin Combo</div>
+              <div style={{ fontSize: '2.75rem', fontWeight: 700, lineHeight: 1.08, fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif", letterSpacing: '-0.03em' }}>
+                Immersive <span className="gradient-text" style={{ fontWeight: 300 }}>3D Commerce</span>
               </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H2 / Section Heading</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>Enterprise Capabilities. Zero Friction.</div>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H2 / Section Heading — Bold + Thin Combo</div>
+              <div style={{ fontSize: '1.85rem', fontWeight: 700, fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif", letterSpacing: '-0.022em' }}>
+                Enterprise Capabilities. <span style={{ fontWeight: 300, color: 'var(--text-muted)' }}>Zero Friction.</span>
+              </div>
             </div>
             <div>
-              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>Body Copy</div>
-              <p style={{ color: 'var(--text-muted)', margin: 0, maxWidth: '65ch' }}>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>Body Copy — Light (300)</div>
+              <p style={{ color: 'var(--text-muted)', margin: 0, maxWidth: '65ch', fontWeight: 300, fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif", letterSpacing: '-0.01em', lineHeight: 1.65 }}>
                 Powered by the proprietary Trikomi SDK, our engine runs natively in mobile and desktop browsers—no apps, no plugins, just instant immersion.
               </p>
             </div>
