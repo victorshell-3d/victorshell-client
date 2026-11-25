@@ -33,6 +33,7 @@ const BillingSandbox = React.lazy(() => import('./pages/dashboard/admin/BillingS
 const NotFound = React.lazy(() => import('./pages/NotFound').then(module => ({ default: module.NotFound })));
 
 const AboutUs = React.lazy(() => import('./pages/company/AboutUs').then(module => ({ default: module.AboutUs })));
+const BrandKit = React.lazy(() => import('./pages/company/BrandKit').then(module => ({ default: module.BrandKit })));
 const Contact = React.lazy(() => import('./pages/company/Contact').then(module => ({ default: module.Contact })));
 const RefundPolicy = React.lazy(() => import('./pages/legal/RefundPolicy').then(module => ({ default: module.RefundPolicy })));
 const SportswearSolution = React.lazy(() => import('./pages/solutions/SportswearSolution').then(module => ({ default: module.SportswearSolution })));
@@ -62,6 +63,7 @@ const App = observer(() => {
               <Route path="/register" element={<Register />} />
 
               <Route path="/about-us" element={<AboutUs />} />
+              <Route path="/brand-kit" element={<BrandKit />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/solutions/sportswear" element={<SportswearSolution />} />
               <Route path="/why-victorshell" element={<WhyVictorShell />} />

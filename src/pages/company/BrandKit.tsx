@@ -1,0 +1,210 @@
+import React, { useEffect, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { Accordion, Alert, Badge, Button, GlassCard, Input, Tabs } from '../../components/ui';
+
+const COLOR_TOKENS = [
+  { name: 'Background', varName: '--bg-color' },
+  { name: 'Primary Accent', varName: '--accent-1' },
+  { name: 'Secondary Accent', varName: '--accent-2' },
+  { name: 'Tertiary Accent', varName: '--accent-3' },
+  { name: 'Primary Text', varName: '--text-main' },
+  { name: 'Muted Text', varName: '--text-muted' },
+  { name: 'Glass Surface', varName: '--glass-bg' },
+  { name: 'Glass Border', varName: '--glass-border' },
+];
+
+export const BrandKit: React.FC = () => {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    return (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'dark';
+  });
+  const [computedColors, setComputedColors] = useState<Record<string, string>>({});
+  const [activeTab, setActiveTab] = useState('Monthly');
+
+  useEffect(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const values: Record<string, string> = {};
+    for (const token of COLOR_TOKENS) {
+      values[token.varName] = styles.getPropertyValue(token.varName).trim() || '—';
+    }
+    setComputedColors(values);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    setTheme(next);
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        backgroundColor: 'var(--bg-color)',
+        backgroundImage: theme === 'dark' ? "url('/assets/brand-kit-bg.jpg')" : 'none',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+        color: 'var(--text-main)',
+      }}
+    >
+      <Helmet>
+        <title>Brand Kit & Theme System | VictorShell</title>
+      </Helmet>
+
+      <main style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '3rem 5% 5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '3rem' }}>
+          <div>
+            <Link to="/" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.9rem', display: 'inline-block', marginBottom: '1rem' }}>
+              ← Back to Home
+            </Link>
+            <div>
+              <span className="badge" style={{ marginBottom: '0.75rem' }}>DESIGN SYSTEM</span>
+            </div>
+            <h1 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontWeight: 800, margin: 0 }}>
+              VictorShell <span className="gradient-text">Brand Kit</span>
+            </h1>
+            <p style={{ color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+              Live review of logos, actual CSS color tokens, typography, glassmorphism cards, and interactive controls.
+            </p>
+          </div>
+          <button className="cta-button secondary" onClick={toggleTheme}>
+            Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme
+          </button>
+        </div>
+
+        {/* 1. Logo & Wordmark */}
+        <section style={{ marginBottom: '3.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>1. Logo & Wordmark</h2>
+          <div className="glass-card" style={{ padding: '2rem', display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <img src="/assets/logo.png" alt="VictorShell Logo" style={{ height: '48px', display: 'block' }} />
+              <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.0 }}>
+                <span style={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '0.04em', fontFamily: "'Space Grotesk', sans-serif" }}>
+                  VICTORSHELL
+                </span>
+                <span style={{ fontSize: '0.55rem', fontWeight: 600, color: 'var(--text-muted)', fontFamily: "'Space Mono', monospace", marginTop: '4px', letterSpacing: '0.12em' }}>
+                  WE MAKE U STAND ABOVE ALL
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 2. Color Palette */}
+        <section style={{ marginBottom: '3.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>2. Color Tokens (Live from CSS)</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1.25rem' }}>
+            {COLOR_TOKENS.map((c) => (
+              <div key={c.name} className="glass-card" style={{ padding: '1.25rem' }}>
+                <div
+                  style={{
+                    height: '64px',
+                    borderRadius: '10px',
+                    background: `var(${c.varName})`,
+                    border: '1px solid var(--glass-border)',
+                    marginBottom: '0.75rem',
+                  }}
+                />
+                <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{c.name}</div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
+                  {c.varName}
+                </div>
+                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                  {computedColors[c.varName] || '—'}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Typography */}
+        <section style={{ marginBottom: '3.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>3. Typography</h2>
+          <div className="glass-card" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H1 / Display — Space Grotesk</div>
+              <div style={{ fontSize: '2.5rem', fontWeight: 800, lineHeight: 1.15 }}>
+                Immersive <span className="gradient-text">3D Commerce</span>
+              </div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>H2 / Section Heading</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>Enterprise Capabilities. Zero Friction.</div>
+            </div>
+            <div>
+              <div style={{ fontSize: '0.75rem', fontFamily: "'Space Mono', monospace", color: 'var(--text-muted)' }}>Body Copy</div>
+              <p style={{ color: 'var(--text-muted)', margin: 0, maxWidth: '65ch' }}>
+                Powered by the proprietary Trikomi SDK, our engine runs natively in mobile and desktop browsers—no apps, no plugins, just instant immersion.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. UI Kit Components */}
+        <section style={{ marginBottom: '3.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>4. Buttons, Badges & Cards</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            <GlassCard>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+                <Badge>DEFAULT</Badge>
+                <Badge variant="accent">ACCENT</Badge>
+                <Badge variant="popular">MOST POPULAR</Badge>
+              </div>
+              <h3 style={{ margin: '0 0 0.5rem' }}>Button Variants</h3>
+              <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
+                Reusable <code>&lt;Button /&gt;</code> with primary, secondary, and ghost styles.
+              </p>
+              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <Button variant="primary" size="sm">Small</Button>
+                <Button variant="primary">Primary CTA</Button>
+                <Button variant="secondary">Secondary</Button>
+                <Button variant="ghost">Ghost</Button>
+              </div>
+            </GlassCard>
+
+            <GlassCard featured>
+              <Badge variant="popular">FEATURED CARD</Badge>
+              <h3 style={{ margin: '0.85rem 0 0.5rem' }}>Featured Glass Card</h3>
+              <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '0.9rem' }}>
+                Frosted-glass surface with ambient indigo glow and top-edge highlight.
+              </p>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* 5. Form Controls, Tabs & Alerts */}
+        <section style={{ marginBottom: '3.5rem' }}>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>5. Inputs, Tabs & Alerts</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <Input label="API Key Label" placeholder="e.g. Production Storefront" />
+              <div>
+                <div className="vs-label" style={{ marginBottom: '0.5rem' }}>Billing Cycle Tabs</div>
+                <Tabs tabs={['Monthly', 'Yearly', 'One-Time']} activeTab={activeTab} onChange={setActiveTab} />
+              </div>
+            </GlassCard>
+
+            <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+              <Alert variant="info">Info: 1-Month Free Trial active on all storefronts.</Alert>
+              <Alert variant="success">Success: ES256 license key verified.</Alert>
+              <Alert variant="warning">Warning: Staging domain rate limit approaching.</Alert>
+            </GlassCard>
+          </div>
+        </section>
+
+        {/* 6. Accordion */}
+        <section>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>6. Accordion (FAQ)</h2>
+          <Accordion
+            items={[
+              { title: 'How do I use the VictorShell UI Kit?', content: 'Import components directly from src/components/ui across any page.' },
+              { title: 'Does it support Dark & Light themes?', content: 'Yes, all tokens automatically adapt via CSS custom properties.' },
+            ]}
+          />
+        </section>
+      </main>
+    </div>
+  );
+};
