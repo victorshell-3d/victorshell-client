@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Accordion, Alert, Badge, Button, GlassCard, Input, Tabs } from '../../components/ui';
+import { Accordion, Alert, Badge, Button, Checkbox, ControlPanel, GlassCard, IconButton, Input, Modal, ProgressBar, RadioGroup, Select, SliderControl, Stepper, SwatchPicker, Switch, Tabs, Toast, Toolbar, Tooltip } from '../../components/ui';
+import { Camera, Maximize2, RotateCcw, Sun, Box, Eye } from 'lucide-react';
 
 const COLOR_TOKENS = [
   { name: 'Background', varName: '--bg-color' },
@@ -20,6 +21,17 @@ export const BrandKit: React.FC = () => {
   });
   const [computedColors, setComputedColors] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState('Monthly');
+  const [activeTool, setActiveTool] = useState('orbit');
+  const [swatchColor, setSwatchColor] = useState('#6366f1');
+  const [metalness, setMetalness] = useState(75);
+  const [roughness, setRoughness] = useState(25);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [shadows, setShadows] = useState(true);
+  const [renderQuality, setRenderQuality] = useState('Ultra');
+  const [hdriPreset, setHdriPreset] = useState('Studio Softbox');
+  const [quantity, setQuantity] = useState(2);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [toastOpen, setToastOpen] = useState(false);
 
   useEffect(() => {
     const styles = getComputedStyle(document.documentElement);
@@ -44,8 +56,7 @@ export const BrandKit: React.FC = () => {
         backgroundColor: 'var(--bg-color)',
         backgroundImage: theme === 'dark' ? "url('/assets/brand-kit-bg.jpg')" : 'none',
         backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundAttachment: 'fixed',
+        backgroundPosition: 'center top',
         color: 'var(--text-main)',
         fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif",
       }}
@@ -70,9 +81,9 @@ export const BrandKit: React.FC = () => {
               Live review of logos, actual CSS color tokens, typography, glassmorphism cards, and interactive controls.
             </p>
           </div>
-          <button className="cta-button secondary" onClick={toggleTheme}>
+          <Button variant="secondary" onClick={toggleTheme}>
             Switch to {theme === 'dark' ? 'Light' : 'Dark'} Theme
-          </button>
+          </Button>
         </div>
 
         {/* 1. Logo & Wordmark */}
@@ -159,11 +170,11 @@ export const BrandKit: React.FC = () => {
               <p style={{ color: 'var(--text-muted)', marginBottom: '1.25rem', fontSize: '0.9rem' }}>
                 Reusable <code>&lt;Button /&gt;</code> with primary, secondary, and ghost styles.
               </p>
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
                 <Button variant="primary" size="sm">Small</Button>
-                <Button variant="primary">Primary CTA</Button>
-                <Button variant="secondary">Secondary</Button>
-                <Button variant="ghost">Ghost</Button>
+                <Button variant="primary" size="sm">Primary CTA</Button>
+                <Button variant="secondary" size="sm">Secondary</Button>
+                <Button variant="ghost" size="sm">Ghost</Button>
               </div>
             </GlassCard>
 
@@ -198,7 +209,7 @@ export const BrandKit: React.FC = () => {
         </section>
 
         {/* 6. Accordion */}
-        <section>
+        <section style={{ marginBottom: '3.5rem' }}>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>6. Accordion (FAQ)</h2>
           <Accordion
             items={[
@@ -207,6 +218,99 @@ export const BrandKit: React.FC = () => {
             ]}
           />
         </section>
+
+        {/* 7. 3D Configurator Controls */}
+        <section>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>7. 3D Configurator Controls</h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+            <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+              <div>
+                <div className="vs-label" style={{ marginBottom: '0.6rem' }}>Floating Viewport Toolbar</div>
+                <Toolbar>
+                  <IconButton label="Orbit / Inspect" active={activeTool === 'orbit'} onClick={() => setActiveTool('orbit')}>
+                    <Box size={18} />
+                  </IconButton>
+                  <IconButton label="Lighting" active={activeTool === 'light'} onClick={() => setActiveTool('light')}>
+                    <Sun size={18} />
+                  </IconButton>
+                  <IconButton label="AR Preview" active={activeTool === 'ar'} onClick={() => setActiveTool('ar')}>
+                    <Eye size={18} />
+                  </IconButton>
+                  <IconButton label="Screenshot" onClick={() => {}}>
+                    <Camera size={18} />
+                  </IconButton>
+                  <IconButton label="Reset Camera" onClick={() => {}}>
+                    <RotateCcw size={18} />
+                  </IconButton>
+                  <IconButton label="Fullscreen" onClick={() => {}}>
+                    <Maximize2 size={18} />
+                  </IconButton>
+                </Toolbar>
+              </div>
+
+              <div>
+                <div className="vs-label" style={{ marginBottom: '0.6rem' }}>Material Swatches</div>
+                <SwatchPicker
+                  colors={[
+                    { name: 'Indigo', hex: '#6366f1' },
+                    { name: 'Purple', hex: '#c084fc' },
+                    { name: 'Teal', hex: '#14b8a6' },
+                    { name: 'Rose', hex: '#f43f5e' },
+                    { name: 'Obsidian', hex: '#1e293b' },
+                  ]}
+                  value={swatchColor}
+                  onChange={setSwatchColor}
+                />
+              </div>
+            </GlassCard>
+
+            <ControlPanel title="PBR Material Inspector" badge="LIVE">
+              <SliderControl label="Metalness" value={metalness} unit="%" onChange={setMetalness} />
+              <SliderControl label="Roughness" value={roughness} unit="%" onChange={setRoughness} />
+              <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', paddingTop: '0.25rem' }}>
+                <Switch label="Auto-Rotate" checked={autoRotate} onChange={setAutoRotate} />
+                <Checkbox label="Contact Shadows" checked={shadows} onChange={setShadows} />
+              </div>
+              <div>
+                <div className="vs-label" style={{ marginBottom: '0.5rem' }}>Render Quality</div>
+                <RadioGroup options={['Balanced', 'High', 'Ultra']} value={renderQuality} onChange={setRenderQuality} />
+              </div>
+              <Select
+                label="Environment HDRI"
+                options={['Studio Softbox', 'Showroom Daylight', 'Cyber Neon']}
+                value={hdriPreset}
+                onChange={(e) => setHdriPreset(e.target.value)}
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '1rem', flexWrap: 'wrap' }}>
+                <Stepper label="Quantity" value={quantity} onChange={setQuantity} />
+                <Button variant="primary" size="sm" onClick={() => setModalOpen(true)}>Export GLB</Button>
+              </div>
+              <ProgressBar label="Asset Streaming" value={84} />
+            </ControlPanel>
+          </div>
+        </section>
+
+        <Modal open={modalOpen} title="Export 3D Asset" onClose={() => setModalOpen(false)}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: '0 0 1.25rem' }}>
+            Ready to export configured scene ({hdriPreset}, {renderQuality} quality, {quantity}x).
+          </p>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+            <Button variant="ghost" size="sm" onClick={() => setModalOpen(false)}>Cancel</Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setModalOpen(false);
+                setToastOpen(true);
+                setTimeout(() => setToastOpen(false), 2500);
+              }}
+            >
+              Download .GLB
+            </Button>
+          </div>
+        </Modal>
+
+        <Toast open={toastOpen} message="GLB scene exported successfully." />
       </main>
     </div>
   );
