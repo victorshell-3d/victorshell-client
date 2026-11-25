@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Link, useNavigate } from 'react-router-dom';
 import { authStore } from '../../store/auth/AuthStore';
+import { Alert, Button, Checkbox, Input } from '../../components/ui';
 
 export const Register = observer(() => {
   const navigate = useNavigate();
@@ -75,113 +76,57 @@ export const Register = observer(() => {
           textAlign: 'center'
         }}>Initialize your account access</p>
         
-        {error && <div className="auth-error" style={{
-          background: 'rgba(239, 68, 68, 0.1)',
-          color: '#ef4444',
-          padding: '12px',
-          borderRadius: '8px',
-          marginBottom: '20px',
-          fontSize: '0.9rem',
-          border: '1px solid rgba(239, 68, 68, 0.2)'
-        }}>{error}</div>}
+        {error && (
+          <div style={{ marginBottom: '20px' }}>
+            <Alert variant="warning">{error}</Alert>
+          </div>
+        )}
         
         <form onSubmit={handleRegister} className="auth-form" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="name" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Name</label>
-            <input 
-              type="text" 
-              id="name" 
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Name"
+            type="text"
+            id="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
 
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="email" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Email</label>
-            <input 
-              type="email" 
-              id="email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Email"
+            type="email"
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
           
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="password" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Password</label>
-            <input 
-              type="password" 
-              id="password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Password"
+            type="password"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
 
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="password_confirmation" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Confirm Password</label>
-            <input 
-              type="password" 
-              id="password_confirmation" 
-              value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
-          <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '10px' }}>
-            <input 
-              type="checkbox" 
-              id="gdpr_consent" 
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              required
-              style={{ width: '18px', height: '18px', cursor: 'pointer' }}
-            />
-            <label htmlFor="gdpr_consent" style={{ fontSize: '0.85rem', color: 'var(--text-dim)', lineHeight: 1.4 }}>
-              I agree to the <Link to="/privacy" style={{ color: 'var(--primary)', textDecoration: 'none' }}>Privacy Policy</Link> and consent to the processing of my personal data in accordance with the GDPR requirements.
-            </label>
-          </div>
+          <Input
+            label="Confirm Password"
+            type="password"
+            id="password_confirmation"
+            value={passwordConfirmation}
+            onChange={(e) => setPasswordConfirmation(e.target.value)}
+            required
+          />
+          <Checkbox
+            label="I agree to the Privacy Policy and consent to GDPR data processing."
+            checked={consent}
+            onChange={setConsent}
+          />
           
-          <button type="submit" className="cta-button primary" disabled={loading} style={{ border: 'none', cursor: 'pointer', marginTop: '12px' }}>
+          <Button type="submit" variant="primary" disabled={loading} style={{ width: '100%', marginTop: '12px' }}>
             {loading ? 'INITIALIZING...' : 'CREATE ACCOUNT'}
-          </button>
+          </Button>
         </form>
         
         <div className="auth-links" style={{

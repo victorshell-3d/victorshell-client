@@ -3,6 +3,7 @@ import { observer } from 'mobx-react-lite';
 import { Link, useNavigate } from 'react-router-dom';
 import { authStore } from '../../store/auth/AuthStore';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
+import { Alert, Button, Input } from '../../components/ui';
 
 export const Login = observer(() => {
   const navigate = useNavigate();
@@ -66,60 +67,34 @@ export const Login = observer(() => {
           textAlign: 'center'
         }}>Access your control panel</p>
         
-        {error && <div className="auth-error" style={{
-          background: 'rgba(239, 68, 68, 0.1)',
-          color: '#ef4444',
-          padding: '12px',
-          borderRadius: '8px',
-          marginBottom: '20px',
-          fontSize: '0.9rem',
-          border: '1px solid rgba(239, 68, 68, 0.2)'
-        }}>{error}</div>}
+        {error && (
+          <div style={{ marginBottom: '20px' }}>
+            <Alert variant="warning">{error}</Alert>
+          </div>
+        )}
         
         <form onSubmit={handleLogin} className="auth-form" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="email" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Email</label>
-            <input 
-              type="email" 
-              id="email" 
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Email"
+            type="email"
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
           
-          <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label htmlFor="password" style={{ fontSize: '0.9rem', fontWeight: 600 }}>Password</label>
-            <input 
-              type="password" 
-              id="password" 
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required 
-              style={{
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '8px',
-                padding: '12px',
-                color: 'var(--text-main)',
-                fontSize: '0.95rem',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Password"
+            type="password"
+            id="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
           
-          <button type="submit" className="cta-button primary" disabled={loading} style={{ border: 'none', cursor: 'pointer', marginTop: '12px' }}>
+          <Button type="submit" variant="primary" disabled={loading} style={{ width: '100%', marginTop: '12px' }}>
             {loading ? 'AUTHENTICATING...' : 'ENTER'}
-          </button>
+          </Button>
         </form>
         
         <div style={{ marginTop: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>

@@ -4,16 +4,18 @@ import './ui.css';
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
+  fullWidth?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
   variant = 'primary',
   size = 'md',
+  fullWidth = false,
   className = '',
   children,
   ...props
 }) => (
-  <button className={`vs-btn vs-btn--${variant} vs-btn--${size} ${className}`} {...props}>
+  <button className={`vs-btn vs-btn--${variant} vs-btn--${size} ${fullWidth ? 'vs-btn--full' : ''} ${className}`} {...props}>
     {children}
   </button>
 );
@@ -377,3 +379,55 @@ export const Toast: React.FC<{ open: boolean; message: string }> = ({ open, mess
   if (!open) return null;
   return <div className="vs-toast">{message}</div>;
 };
+
+interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  label?: string;
+}
+
+export const Textarea: React.FC<TextareaProps> = ({ label, className = '', ...props }) => (
+  <div className="vs-input-group">
+    {label && <label className="vs-label">{label}</label>}
+    <textarea className={`vs-input ${className}`} {...props} />
+  </div>
+);
+
+export const PageContainer: React.FC<{ size?: 'sm' | 'md' | 'lg'; children: React.ReactNode }> = ({
+  size = 'lg',
+  children,
+}) => <div className={`vs-page vs-page--${size}`}>{children}</div>;
+
+interface PageHeaderProps {
+  title: string;
+  highlight?: string;
+  subtitle?: string;
+  align?: 'left' | 'center';
+}
+
+export const PageHeader: React.FC<PageHeaderProps> = ({
+  title,
+  highlight,
+  subtitle,
+  align = 'left',
+}) => (
+  <div className={`vs-page-header ${align === 'center' ? 'vs-page-header--center' : ''}`}>
+    <h1 className="vs-page-header__title">
+      {title} {highlight && <span className="gradient-text" style={{ fontWeight: 300 }}>{highlight}</span>}
+    </h1>
+    {subtitle && <p className="vs-page-header__sub">{subtitle}</p>}
+  </div>
+);
+
+export const Stack: React.FC<{ gap?: 'sm' | 'md' | 'lg'; children: React.ReactNode }> = ({
+  gap = 'md',
+  children,
+}) => <div className={`vs-stack vs-stack--${gap}`}>{children}</div>;
+
+export const Row: React.FC<{
+  gap?: 'sm' | 'md';
+  justify?: 'start' | 'between' | 'end';
+  children: React.ReactNode;
+}> = ({ gap = 'md', justify = 'start', children }) => (
+  <div className={`vs-row vs-row--${gap} ${justify !== 'start' ? `vs-row--${justify}` : ''}`}>
+    {children}
+  </div>
+);

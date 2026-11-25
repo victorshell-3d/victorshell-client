@@ -17,6 +17,7 @@
 .vs-btn--sm { padding: 0.45rem 1rem; font-size: 0.82rem; }
 .vs-btn--md { padding: 0.7rem 1.5rem; font-size: 0.95rem; }
 .vs-btn--lg { padding: 0.9rem 2rem; font-size: 1.05rem; }
+.vs-btn--full { width: 100%; }
 
 .vs-btn--primary {
   background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
@@ -475,4 +476,65 @@
   backdrop-filter: blur(16px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 20px rgba(99, 102, 241, 0.25);
   z-index: 2500;
+}
+
+/* Layout & Typography Primitives */
+.vs-page {
+  width: 100%;
+  margin: 0 auto;
+  padding: 6rem 5% 4rem;
+  min-height: 70vh;
+}
+.vs-page--sm { max-width: 640px; }
+.vs-page--md { max-width: 960px; }
+.vs-page--lg { max-width: 1200px; }
+
+.vs-page-header {
+  margin-bottom: 2.25rem;
+}
+.vs-page-header--center {
+  text-align: center;
+}
+.vs-page-header__title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.65rem;
+}
+.vs-page-header__sub {
+  color: var(--text-muted);
+  font-weight: 300;
+  margin: 0;
+}
+
+.vs-stack {
+  display: flex;
+  flex-direction: column;
+}
+.vs-stack--sm { gap: 0.75rem; }
+.vs-stack--md { gap: 1.25rem; }
+.vs-stack--lg { gap: 2rem; }
+
+.vs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.vs-row--sm { gap: 0.5rem; }
+.vs-row--md { gap: 1rem; }
+.vs-row--between { justify-content: space-between; }
+.vs-row--end { justify-content: flex-end; }
+
+.vs-prose {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--text-muted);
+}
+.vs-prose h2 {
+  font-size: 1.35rem;
+  color: var(--text-main);
+  margin: 2rem 0 0.75rem;
+}
+.vs-prose p {
+  margin: 0 0 1.25rem;
 }
