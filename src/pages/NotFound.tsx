@@ -14,7 +14,7 @@ export const NotFound: React.FC = () => {
           subtitle="The page you are looking for might have been removed, had its name changed, or is temporarily unavailable."
           align="center"
         />
-        <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="vs-row vs-row--center">
           <Button variant="primary" onClick={() => navigate('/')}>
             Return to Home
           </Button>

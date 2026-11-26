@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { Footer } from '../../components/layout/Footer';
+import { GlassCard, PageContainer } from '../../components/ui';
 import { Cpu, Battery, Code2, Globe, Cuboid, Zap } from 'lucide-react';
 
 // ── Data ────────────────────────────────────────────────────────────────────
@@ -124,49 +125,22 @@ export const PlatformCapabilities = () => {
       </section>
 
       {/* ── Capabilities Grid ────────────────────────────────────────── */}
-      <section style={{ padding: '6rem 5%', background: 'var(--bg-main)' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-          
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))',
-            gap: '2rem',
-          }}>
-            {CAPABILITIES.map((cap, idx) => (
-              <div key={idx} style={{
-                background: 'var(--glass-bg)',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '16px',
-                padding: '2.5rem',
-                transition: 'transform 0.3s ease, border-color 0.3s ease',
-              }}
-              onMouseOver={(e) => {
-                e.currentTarget.style.transform = 'translateY(-5px)';
-                e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
-              }}
-              onMouseOut={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = 'var(--glass-border)';
-              }}
-              >
-                <div style={{ marginBottom: '1.5rem', background: 'rgba(255,255,255,0.03)', width: '64px', height: '64px', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  {cap.icon}
-                </div>
-                <h3 style={{ fontSize: '1.5rem', fontFamily: "'Space Grotesk', sans-serif", marginBottom: '0.5rem', color: 'var(--text-main)' }}>
-                  {cap.title}
-                </h3>
-                <h4 style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1.25rem', fontFamily: "'Space Mono', monospace" }}>
-                  {cap.subtitle}
-                </h4>
-                <p style={{ color: 'var(--text-muted)', lineHeight: 1.7, fontSize: '0.95rem' }}>
-                  {cap.body}
-                </p>
-              </div>
-            ))}
-          </div>
-
+      <PageContainer size="lg">
+        <div className="vs-grid">
+          {CAPABILITIES.map((cap, idx) => (
+            <GlassCard key={idx}>
+              <div className="vs-icon-box">{cap.icon}</div>
+              <h3 style={{ fontSize: '1.35rem', marginBottom: '0.4rem' }}>{cap.title}</h3>
+              <h4 style={{ fontSize: '0.8rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '1rem', fontFamily: "'Space Mono', monospace" }}>
+                {cap.subtitle}
+              </h4>
+              <p style={{ color: 'var(--text-muted)', lineHeight: 1.65, fontSize: '0.95rem', margin: 0 }}>
+                {cap.body}
+              </p>
+            </GlassCard>
+          ))}
         </div>
-      </section>
+      </PageContainer>
 
       <Footer />
     </>

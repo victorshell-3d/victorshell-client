@@ -9,7 +9,6 @@ import {
   AnimationPlugin,
   FloorPlugin,
   BloomPlugin,
-  CinematicPlugin,
   viewerStore
 } from '@trikomi/core';
 
@@ -155,9 +154,9 @@ export const Hero = () => {
     viewer.enableOnDemandRendering = false; // Disable on-demand rendering while animating
     if (onDemandDebounceRef.current) clearTimeout(onDemandDebounceRef.current);
 
-    let targetAlpha = 0;
-    let targetTheta = 0;
-    let targetRadius = 0;
+    let targetAlpha: number;
+    let targetTheta: number;
+    let targetRadius: number;
 
     if (isLidOpen) {
       animPlugin.playAnimationInReverse(0, false);
@@ -334,7 +333,7 @@ export const Hero = () => {
           const mesh = viewer.scene.getObjectByName(name) as THREE.Mesh;
           if (!mesh) return;
           switch (name) {
-            case 'Object_14':
+            case 'Object_14': {
               const mat = mesh.material as THREE.MeshStandardMaterial;
               if (mat && mat.color) {
                 mat.color.set('black');
@@ -343,6 +342,7 @@ export const Hero = () => {
                 mat.normalMap = null;
               }
               break;
+            }
             case 'Object_10':
               if (mesh.material && (mesh.material as any).color) {
                 (mesh.material as any).color.set('black');
@@ -485,8 +485,8 @@ export const Hero = () => {
         </button>
 
         {/* Ring Metal Color Picker */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-          <span style={{ fontSize: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-secondary)', textAlign: 'center', fontWeight: 600 }}>Metal</span>
+        <div className="hero-dock-item">
+          <span className="hero-dock-label">Metal</span>
           <label
             className="color-swatch-picker-label active"
             style={{
@@ -506,14 +506,14 @@ export const Hero = () => {
               type="color"
               value={ringMetalColor}
               onChange={(e) => handleMetalColorChange(e.target.value)}
-              style={{ position: 'absolute', top: 0, right: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }}
+              className="hero-dock-input"
             />
           </label>
         </div>
 
         {/* Box Velvet Color Picker */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-          <span style={{ fontSize: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-secondary)', textAlign: 'center', fontWeight: 600 }}>Velvet</span>
+        <div className="hero-dock-item">
+          <span className="hero-dock-label">Velvet</span>
           <label
             className="color-swatch-picker-label active"
             style={{
@@ -533,14 +533,14 @@ export const Hero = () => {
               type="color"
               value={boxVelvetColor}
               onChange={(e) => handleBoxVelvetColorChange(e.target.value)}
-              style={{ position: 'absolute', top: 0, right: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }}
+              className="hero-dock-input"
             />
           </label>
         </div>
 
         {/* Diamond Color Picker */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px' }}>
-          <span style={{ fontSize: '0.45rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-secondary)', textAlign: 'center', fontWeight: 600 }}>Stone</span>
+        <div className="hero-dock-item">
+          <span className="hero-dock-label">Stone</span>
           <label
             className="color-swatch-picker-label active"
             style={{
@@ -562,7 +562,7 @@ export const Hero = () => {
               type="color"
               value={diamondColor}
               onChange={(e) => handleDiamondColorChange(e.target.value)}
-              style={{ position: 'absolute', top: 0, right: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', border: 'none', padding: 0 }}
+              className="hero-dock-input"
             />
           </label>
         </div>
@@ -606,8 +606,8 @@ export const Hero = () => {
             Reduce product return rates by up to 30% and accelerate conversions with interactive 3D & AR. Powered by the proprietary Trikomi SDK, our engine runs natively in mobile browsers—no apps, no plugins, just instant immersion.
           </p>
           <div className="hero-actions" style={{ display: 'flex', gap: '1rem', pointerEvents: 'auto', marginBottom: '2rem' }}>
-            <a href="https://victorshell-3d.github.io/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" className="cta-button primary large" style={{ display: 'inline-flex', textDecoration: 'none', alignItems: 'center', justifyContent: 'center' }}>Launch Live 3D Demo</a>
-            <a href="#pricing" className="cta-button secondary large" style={{ display: 'inline-flex', textDecoration: 'none', alignItems: 'center', justifyContent: 'center' }}>Explore the Cloud Platform</a>
+            <a href="https://victorshell-3d.github.io/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" className="cta-button primary large">Launch Live 3D Demo</a>
+            <a href="#pricing" className="cta-button secondary large">Explore the Cloud Platform</a>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', opacity: 0.8 }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Seamless Integration:</span>

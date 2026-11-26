@@ -34,10 +34,6 @@ export const AdminLicenseManager: React.FC = () => {
   const [issuedPublicId, setIssuedPublicId] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
   const fetchUsers = async () => {
     setFetchingUsers(true);
     try {
@@ -54,6 +50,10 @@ export const AdminLicenseManager: React.FC = () => {
       setFetchingUsers(false);
     }
   };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   const handleToggleService = (service: string) => {
     setSelectedServices((prev) =>

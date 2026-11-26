@@ -120,7 +120,7 @@ export const HeroBackground = () => {
         const wave = Math.sin(time * 2 + oX * 0.1) * 0.6;
         let currX = oX;
         let currY = oY + wave;
-        let currZ = oZ + Math.cos(time * 2 + oY * 0.1) * 0.6;
+        const currZ = oZ + Math.cos(time * 2 + oY * 0.1) * 0.6;
 
         const dx = currX - mouseProjX;
         const dy = currY - mouseProjY;

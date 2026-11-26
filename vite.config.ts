@@ -71,7 +71,7 @@ export default defineConfig(({ mode }) => ({
         for (const file of files) {
           if (file.endsWith('.js')) {
             const filePath = path.join(distDir, file);
-            let code = fs.readFileSync(filePath, 'utf8');
+            const code = fs.readFileSync(filePath, 'utf8');
 
             // 1. Calculate hash of existing code
             const hash = crypto.createHash('sha256').update(code).digest('hex');

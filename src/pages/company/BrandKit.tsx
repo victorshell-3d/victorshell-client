@@ -34,12 +34,15 @@ export const BrandKit: React.FC = () => {
   const [toastOpen, setToastOpen] = useState(false);
 
   useEffect(() => {
-    const styles = getComputedStyle(document.documentElement);
-    const values: Record<string, string> = {};
-    for (const token of COLOR_TOKENS) {
-      values[token.varName] = styles.getPropertyValue(token.varName).trim() || '—';
-    }
-    setComputedColors(values);
+    const id = requestAnimationFrame(() => {
+      const styles = getComputedStyle(document.documentElement);
+      const values: Record<string, string> = {};
+      for (const token of COLOR_TOKENS) {
+        values[token.varName] = styles.getPropertyValue(token.varName).trim() || '—';
+      }
+      setComputedColors(values);
+    });
+    return () => cancelAnimationFrame(id);
   }, [theme]);
 
   const toggleTheme = () => {

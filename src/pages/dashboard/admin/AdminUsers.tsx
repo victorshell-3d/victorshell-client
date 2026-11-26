@@ -14,10 +14,6 @@ export const AdminUsers = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
   const fetchUsers = async () => {
     try {
       const response = await adminApi.getUsers();
@@ -28,6 +24,10 @@ export const AdminUsers = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchUsers();
+  }, []);
 
   const handleCancelSubscription = async (userId: number, subId: number) => {
     if (!window.confirm('Are you sure you want to cancel this subscription immediately?')) return;

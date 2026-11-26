@@ -7,11 +7,13 @@ import { userStore } from '../store/UserStore';
 import { Menu, X } from 'lucide-react';
 
 export const Header = observer(() => {
+  const isAuthenticated = authStore.isAuthenticated;
+
   useEffect(() => {
-    if (authStore.isAuthenticated) {
+    if (isAuthenticated) {
       userStore.fetchMyData();
     }
-  }, [authStore.isAuthenticated]);
+  }, [isAuthenticated]);
 
   useEffect(() => {
     const header = document.getElementById('site-header');
