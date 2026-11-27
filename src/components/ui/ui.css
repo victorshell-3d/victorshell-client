@@ -584,6 +584,203 @@
   gap: 1.75rem;
 }
 
+.vs-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .vs-grid-2 {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+}
+
+.vs-back-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin-bottom: 2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  font-size: 0.95rem;
+}
+.vs-back-btn:hover {
+  color: var(--text-main);
+}
+
+.vs-solution-title {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+.vs-solution-subtitle {
+  font-size: 1.5rem;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+.vs-solution-desc {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+}
+.vs-feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.vs-feature-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-main);
+}
+.vs-feature-check {
+  color: var(--accent-1);
+}
+.vs-demo-frame {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+.vs-demo-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* ── Company / Marketing Page Utilities ───────────────────────────── */
+.vs-hero-banner {
+  padding: 9rem 5% 5rem;
+  text-align: center;
+  border-bottom: 1px solid var(--glass-border);
+  background: radial-gradient(ellipse at 50% 0%, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+}
+.vs-hero-banner h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-main);
+  max-width: 800px;
+  margin: 0 auto 1.5rem;
+}
+.vs-hero-banner .vs-hero-lead {
+  font-size: 1.15rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin: 0 auto 3rem;
+  line-height: 1.8;
+}
+.vs-gradient-text {
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.vs-stat-row {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+.vs-stat-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-family: 'Space Grotesk', sans-serif;
+  color: var(--text-main);
+}
+.vs-stat-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 1px;
+  margin-top: 4px;
+}
+.vs-section {
+  padding: 5rem 5%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.vs-section--narrow {
+  max-width: 800px;
+  text-align: center;
+}
+.vs-section-band {
+  padding: 5rem 5%;
+  background: rgba(255, 255, 255, 0.01);
+  border-top: 1px solid var(--glass-border);
+  border-bottom: 1px solid var(--glass-border);
+}
+.vs-section-band-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.vs-eyebrow {
+  font-size: 0.7rem;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+}
+.vs-eyebrow--cyan { color: var(--accent-cyan, #00f2fe); }
+.vs-eyebrow--purple { color: var(--accent-purple, #8b5cf6); }
+.vs-eyebrow--blue { color: var(--accent-blue, #0071e3); }
+.vs-eyebrow--pink { color: var(--accent-pink, #ec4899); }
+.vs-eyebrow--center { text-align: center; }
+
+.vs-section-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--text-main);
+  margin-bottom: 1.5rem;
+}
+.vs-section-title--center {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+.vs-divider {
+  height: 1px;
+  background: var(--glass-border);
+  margin: 1.5rem 0;
+}
+.vs-card-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+.vs-card-icon--sm {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.vs-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+  font-family: 'Space Grotesk', sans-serif;
+}
+.vs-card-body {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
 .vs-icon-box {
   width: 56px;
   height: 56px;
