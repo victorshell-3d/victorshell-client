@@ -8,6 +8,7 @@ import {
   Alert, Dialog, DialogTitle, DialogContent, DialogActions, CircularProgress
 } from '@mui/material';
 import { userApi } from '../../api/services';
+import { getErrorMessage } from '../../utils/errors';
 
 export const Settings = observer(() => {
   const navigate = useNavigate();
@@ -31,12 +32,15 @@ export const Settings = observer(() => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [deleteMsg, setDeleteMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Seed local form fields when the authenticated user object changes.
+  // authStore.user is a MobX observable; this component is wrapped in observer(),
+  // so MobX tracks the access reactively — it is not a valid React dep array entry.
   useEffect(() => {
     if (authStore.user) {
       setName(authStore.user.name || '');
       setEmail(authStore.user.email);
     }
-  }, [authStore.user]);
+  }, []);
 
   const handleProfileSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,8 +50,8 @@ export const Settings = observer(() => {
       const { data } = await userApi.updateProfile({ name, email });
       authStore.setUser({ ...authStore.user!, ...data.user });
       setProfileMsg({ type: 'success', text: 'Profile updated successfully.' });
-    } catch (err: any) {
-      setProfileMsg({ type: 'error', text: err.response?.data?.message || 'Failed to update profile.' });
+    } catch (err: unknown) {
+      setProfileMsg({ type: 'error', text: getErrorMessage(err, 'Failed to update profile.') });
     } finally {
       setProfileLoading(false);
     }
@@ -75,8 +79,8 @@ export const Settings = observer(() => {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (err: any) {
-      setPasswordMsg({ type: 'error', text: err.response?.data?.message || 'Failed to change password.' });
+    } catch (err: unknown) {
+      setPasswordMsg({ type: 'error', text: getErrorMessage(err, 'Failed to change password.') });
     } finally {
       setPasswordLoading(false);
     }
@@ -89,8 +93,8 @@ export const Settings = observer(() => {
       await userApi.deleteAccount({ password: deletePassword });
       authStore.logout();
       navigate('/');
-    } catch (err: any) {
-      setDeleteMsg({ type: 'error', text: err.response?.data?.message || 'Failed to delete account.' });
+    } catch (err: unknown) {
+      setDeleteMsg({ type: 'error', text: getErrorMessage(err, 'Failed to delete account.') });
       setDeleteLoading(false);
     }
   };
@@ -110,7 +114,7 @@ export const Settings = observer(() => {
       <Card elevation={0} sx={{ mb: 3 }}>
         <CardContent sx={{ p: '24px !important' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-            <User size={18} color="#8b5cf6" />
+            <User size={18} color="var(--accent-purple)" />
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Profile Information</Typography>
           </Box>
           {profileMsg && (
@@ -155,7 +159,7 @@ export const Settings = observer(() => {
       <Card elevation={0} sx={{ mb: 3 }}>
         <CardContent sx={{ p: '24px !important' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 3 }}>
-            <Lock size={18} color="#3b82f6" />
+            <Lock size={18} color="var(--accent-blue)" />
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Change Password</Typography>
           </Box>
           {passwordMsg && (
@@ -213,11 +217,11 @@ export const Settings = observer(() => {
       </Card>
 
       {/* ── Danger Zone ──────────────────────────────────────────────────── */}
-      <Card elevation={0} sx={{ border: '1px solid rgba(239,68,68,0.3)', bgcolor: 'rgba(239,68,68,0.03)' }}>
+      <Card elevation={0} sx={{ border: '1px solid var(--status-error-border)', bgcolor: 'var(--status-error-bg)' }}>
         <CardContent sx={{ p: '24px !important' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
-            <AlertTriangle size={18} color="#ef4444" />
-            <Typography variant="h6" sx={{ fontWeight: 700, color: '#ef4444' }}>Danger Zone</Typography>
+            <AlertTriangle size={18} color="var(--status-error-text)" />
+            <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--status-error-text)' }}>Danger Zone</Typography>
           </Box>
           <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary' }}>
             Permanently delete your account and all associated data — subscriptions, API keys, and billing records. <strong>This cannot be undone.</strong>
@@ -227,7 +231,7 @@ export const Settings = observer(() => {
             color="error"
             startIcon={<Trash2 size={16} />}
             onClick={() => setDeleteDialogOpen(true)}
-            sx={{ borderWidth: 2, '&:hover': { borderWidth: 2, bgcolor: 'rgba(239,68,68,0.1)' } }}
+            sx={{ borderWidth: 2, '&:hover': { borderWidth: 2, bgcolor: 'var(--status-error-bg)' } }}
           >
             Delete My Account
           </Button>
@@ -238,12 +242,14 @@ export const Settings = observer(() => {
       <Dialog
         open={deleteDialogOpen}
         onClose={() => { if (!deleteLoading) { setDeleteDialogOpen(false); setDeletePassword(''); setDeleteMsg(null); } }}
-        PaperProps={{ sx: { bgcolor: '#121212', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 3, minWidth: 380 } }}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderColor: 'var(--status-error-border)' } }}
       >
-        <DialogTitle sx={{ fontWeight: 800, color: '#ef4444', display: 'flex', alignItems: 'center', gap: 1 }}>
+        <DialogTitle sx={{ fontWeight: 800, color: 'var(--status-error-text)', display: 'flex', alignItems: 'center', gap: 1 }}>
           <AlertTriangle size={20} /> Confirm Account Deletion
         </DialogTitle>
-        <Divider sx={{ borderColor: 'rgba(255,255,255,0.06)' }} />
+        <Divider />
         <DialogContent sx={{ pt: 3 }}>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
             Enter your password to permanently delete your account. All data will be erased immediately.

@@ -1,20 +1,32 @@
 import { observer } from 'mobx-react-lite';
-import { useEffect, useState } from 'react';
-import { userStore } from '../../store/UserStore';
+import { useEffect, useState, useCallback } from 'react';
+import { userStore, type Invoice } from '../../store/UserStore';
+import type { PlanServiceItem } from '../../store/AppStore';
 import { CreditCard, CheckCircle, Package } from 'lucide-react';
 import { useRazorpay } from 'react-razorpay';
 import { userApi, publicApi } from '../../api/services';
-import { useNavigate } from 'react-router-dom';
+import type { RazorpayCheckoutOptions, RazorpayFailureResponse, RazorpaySuccessResponse } from '../../types/razorpay';
+import { createRazorpayCheckout } from '../../utils/razorpay';
+import { getErrorMessage } from '../../utils/errors';
 import { Box, Typography, Card, CardContent, CircularProgress, Alert, Chip, Grid, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Snackbar } from '@mui/material';
 import { Download } from 'lucide-react';
+
+interface SubscriptionPlanOption {
+  id: number;
+  name: string;
+  isActive?: boolean;
+  monthlyPrice?: number | null;
+  oneTimePrice?: number | null;
+  trial_days?: number;
+  services?: PlanServiceItem[];
+}
 
 export const Subscriptions = observer(() => {
   const { subscriptions, invoices, isLoading, error } = userStore;
   const { Razorpay } = useRazorpay();
-  const navigate = useNavigate();
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | number | null>(null);
-  const [availablePlans, setAvailablePlans] = useState<any[]>([]);
+  const [availablePlans, setAvailablePlans] = useState<SubscriptionPlanOption[]>([]);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'error' | 'success' | 'info' | 'warning' }>({
     open: false,
     message: '',
@@ -34,9 +46,9 @@ export const Subscriptions = observer(() => {
     };
 
     checkPendingPayment();
-  }, []);
+  }, [initiateCheckout]);
 
-  const initiateCheckout = async (planId: number, cycleOrIntent: string) => {
+  const initiateCheckout = useCallback(async (planId: number, cycleOrIntent: string) => {
     setCheckoutLoading(true);
     try {
       if (cycleOrIntent === 'trial') {
@@ -59,12 +71,12 @@ export const Subscriptions = observer(() => {
         return;
       }
 
-      const options = {
+      const options: RazorpayCheckoutOptions = {
         key: data.key,
         name: "Victor Shell",
         description: "Software License Upgrade",
         ...(data.subscription_id ? { subscription_id: data.subscription_id, currency: 'USD' } : { order_id: data.order_id, amount: data.amount, currency: data.currency }),
-        handler: async (res: any) => {
+        handler: async (res: RazorpaySuccessResponse) => {
           try {
             await userApi.verifySubscriptionPayment({
               plan_id: planId,
@@ -75,27 +87,27 @@ export const Subscriptions = observer(() => {
             });
             alert('Upgrade Established! Subscription active.');
             userStore.fetchMyData(true);
-          } catch (err: any) {
+          } catch (err: unknown) {
             console.error('Payment verification failed', err);
-            alert(err.response?.data?.message || 'Payment verification failed');
+            alert(getErrorMessage(err, 'Payment verification failed'));
           }
         },
         theme: { color: "#ec4899" },
       };
-      const rzp = new Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
+      const rzp = createRazorpayCheckout(Razorpay, options);
+      rzp.on('payment.failed', function (response: RazorpayFailureResponse) {
         alert(`Payment Failed: ${response.error.description}`);
       });
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to initiate subscription', err);
       localStorage.removeItem('selected_plan_id');
       localStorage.removeItem('checkout_intent');
-      alert(err.response?.data?.message || 'Failed to initiate purchase');
+      alert(getErrorMessage(err, 'Failed to initiate purchase'));
     } finally {
       setCheckoutLoading(false);
     }
-  };
+  }, [Razorpay]);
 
   const handleCancel = async (id: string | number) => {
     if (!window.confirm(
@@ -110,8 +122,8 @@ export const Subscriptions = observer(() => {
       await userApi.cancelSubscription(id);
       setToast({ open: true, message: 'Subscription cancelled. Auto-renewal stopped.', severity: 'success' });
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message || err.response?.data?.error || 'Failed to cancel subscription.';
+    } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err, 'Failed to cancel subscription.');
       setToast({ open: true, message: errorMsg, severity: 'error' });
     } finally {
       setActionLoading(null);
@@ -129,8 +141,8 @@ export const Subscriptions = observer(() => {
       await userApi.cancelSubscription(id);
       setToast({ open: true, message: 'Extra seat subscription cancelled. Auto-renewal stopped.', severity: 'success' });
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message || err.response?.data?.error || 'Failed to cancel extra seat.';
+    } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err, 'Failed to cancel extra seat.');
       setToast({ open: true, message: errorMsg, severity: 'error' });
     } finally {
       setActionLoading(null);
@@ -150,15 +162,15 @@ export const Subscriptions = observer(() => {
       const res = await userApi.requestRefund(id);
       setToast({ open: true, message: res.data?.message || 'Refund request processed.', severity: 'success' });
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      const errorMsg = err.response?.data?.message || err.response?.data?.error || 'Failed to request refund.';
+    } catch (err: unknown) {
+      const errorMsg = getErrorMessage(err, 'Failed to request refund.');
       setToast({ open: true, message: errorMsg, severity: 'error' });
     } finally {
       setActionLoading(null);
     }
   };
 
-  const handleDownloadInvoice = async (invoice: any) => {
+  const handleDownloadInvoice = async (invoice: Invoice) => {
     try {
       const response = await userApi.downloadInvoice(invoice.id);
       const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -186,7 +198,7 @@ export const Subscriptions = observer(() => {
       </Box>
 
       {checkoutLoading && (
-        <Alert icon={<CircularProgress size={20} color="inherit" />} severity="info" sx={{ mb: 4, bgcolor: 'rgba(99, 102, 241, 0.1)', color: '#a5b4fc', border: '1px solid rgba(99, 102, 241, 0.3)' }}>
+        <Alert icon={<CircularProgress size={20} color="inherit" />} severity="info" sx={{ mb: 4, bgcolor: 'var(--status-info-bg)', color: 'var(--status-info-text)', border: '1px solid var(--status-info-border)' }}>
           Initiating checkout session. Please do not close this window...
         </Alert>
       )}
@@ -218,15 +230,15 @@ export const Subscriptions = observer(() => {
                 key={sub.id} 
                 elevation={0}
                 sx={{ 
-                  borderLeft: sub.status === 'active' ? '4px solid #10b981' : '4px solid #6b7280',
+                  borderLeft: sub.status === 'active' ? '4px solid var(--status-success)' : '4px solid var(--text-subtle)',
                   bgcolor: 'background.paper'
                 }}
               >
                 <CardContent sx={{ p: 3 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, pb: 2, borderBottom: '1px solid rgba(255,255,255,0.08)', flexWrap: 'wrap', gap: 2 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3, pb: 2, borderBottom: '1px solid', borderColor: 'divider', flexWrap: 'wrap', gap: 2 }}>
                     <Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1, flexWrap: 'wrap' }}>
-                        <CreditCard size={24} color={sub.status === 'active' ? '#10b981' : '#6b7280'} />
+                        <CreditCard size={24} color={sub.status === 'active' ? 'var(--status-success-text)' : 'var(--text-subtle)'} />
                         <Typography variant="h6" sx={{ fontWeight: 800 }}>
                           {sub.plan?.name || 'Unknown Plan'}
                         </Typography>
@@ -297,8 +309,8 @@ export const Subscriptions = observer(() => {
                     <Grid container spacing={2}>
                       {sub.plan?.services?.map(s => (
                         <Grid item xs={12} sm={6} md={4} key={s.id}>
-                          <Box sx={{ bgcolor: '#050505', p: 1.5, borderRadius: 2, border: '1px solid rgba(255,255,255,0.05)', display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                            <CheckCircle size={18} color="#ec4899" />
+                          <Box sx={{ bgcolor: 'var(--surface-code)', p: 1.5, borderRadius: 2, border: '1px solid var(--border-subtle)', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <CheckCircle size={18} color="var(--accent-pink)" />
                             <Typography variant="body2" sx={{ fontWeight: 500 }}>{s.name}</Typography>
                           </Box>
                         </Grid>
@@ -313,8 +325,8 @@ export const Subscriptions = observer(() => {
 
                   {/* Sub-Plans / Extra Seats Section Nested Inside Base Plan */}
                   {childSeats.length > 0 && (
-                    <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px dashed rgba(255,255,255,0.1)' }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#c084fc', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ mt: 3, pt: 2.5, borderTop: '1px dashed var(--border-subtle)' }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'var(--accent-2)', mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
                         Subscribed Extra Domain Seats ({childSeats.length}):
                       </Typography>
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
@@ -324,11 +336,11 @@ export const Subscriptions = observer(() => {
                             sx={{ 
                               p: 1.5, 
                               px: 2, 
-                              bgcolor: 'rgba(192, 132, 252, 0.05)', 
-                              border: '1px solid rgba(192, 132, 252, 0.15)', 
+                              bgcolor: 'var(--accent-bg-subtle)', 
+                              border: '1px solid var(--border-subtle)', 
                               borderRadius: 2,
                               display: 'flex',
-                              justify: 'space-between',
+                              justifyContent: 'space-between',
                               alignItems: 'center',
                               flexWrap: 'wrap',
                               gap: 1
@@ -382,7 +394,7 @@ export const Subscriptions = observer(() => {
           <Grid container spacing={3}>
             {availablePlans.filter(p => p.isActive).map(plan => (
               <Grid item xs={12} md={4} key={plan.id}>
-                <Card elevation={0} sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <Card elevation={0} sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
                   <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
                     <Typography variant="h6" sx={{ fontWeight: 800, mb: 1 }}>{plan.name}</Typography>
                     <Box sx={{ display: 'flex', alignItems: 'baseline', mb: 2 }}>
@@ -390,26 +402,27 @@ export const Subscriptions = observer(() => {
                       {plan.monthlyPrice && <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>/mo</Typography>}
                     </Box>
                     <Box sx={{ flexGrow: 1, mb: 3 }}>
-                      {plan.services?.map((s: any) => (
+                      {plan.services?.map((s: PlanServiceItem) => (
                         <Box key={s.id} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                          <CheckCircle size={16} color="#ec4899" />
+                          <CheckCircle size={16} color="var(--accent-pink)" />
                           <Typography variant="body2">{s.name}</Typography>
                         </Box>
                       ))}
                     </Box>
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                      {plan.monthlyPrice > 0 && (
+                      {(plan.monthlyPrice ?? 0) > 0 && (
                         <Button 
                           variant="contained" 
+                          color="primary"
                           fullWidth 
                           onClick={() => initiateCheckout(plan.id, 'monthly')}
                           disabled={checkoutLoading}
-                          sx={{ fontWeight: 700, bgcolor: '#ec4899', '&:hover': { bgcolor: '#be185d' } }}
+                          sx={{ fontWeight: 700 }}
                         >
                           Subscribe Monthly
                         </Button>
                       )}
-                      {plan.trial_days > 0 && (
+                      {(plan.trial_days ?? 0) > 0 && (
                         <Button 
                           variant="outlined" 
                           fullWidth 
@@ -420,13 +433,14 @@ export const Subscriptions = observer(() => {
                           Start {plan.trial_days}-Day Trial
                         </Button>
                       )}
-                      {plan.oneTimePrice > 0 && (
+                      {(plan.oneTimePrice ?? 0) > 0 && (
                         <Button 
                           variant="contained" 
+                          color="secondary"
                           fullWidth 
                           onClick={() => initiateCheckout(plan.id, 'onetime')}
                           disabled={checkoutLoading}
-                          sx={{ fontWeight: 700, bgcolor: '#8b5cf6', '&:hover': { bgcolor: '#6d28d9' } }}
+                          sx={{ fontWeight: 700 }}
                         >
                           Buy Lifetime
                         </Button>
@@ -445,10 +459,10 @@ export const Subscriptions = observer(() => {
           <Typography variant="h5" sx={{ fontWeight: 800, mb: 3, textTransform: 'uppercase', letterSpacing: 1 }}>
             Billing History
           </Typography>
-          <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
             <Table sx={{ minWidth: 650 }}>
               <TableHead>
-                <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
+                <TableRow sx={{ bgcolor: 'var(--bg-subtle)' }}>
                   <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Date</TableCell>
                   <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Description</TableCell>
                   <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Amount</TableCell>

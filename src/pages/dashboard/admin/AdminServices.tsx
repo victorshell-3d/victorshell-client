@@ -58,18 +58,19 @@ export const AdminServices = observer(() => {
       </div>
 
       <div className="settings-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <h3 style={{ margin: 0 }}>Available Services</h3>
-            <button 
-              onClick={handleRefresh} 
-              style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', fontSize: '0.8rem' }}
+        <div className="admin-toolbar">
+          <div className="admin-toolbar-actions">
+            <h3 style={{ margin: 0, borderBottom: 'none', paddingBottom: 0 }}>Available Services</h3>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="admin-link-btn"
               title="Refresh Data"
             >
-              (Refresh List)
+              Refresh List
             </button>
           </div>
-          <button className="submit-btn" onClick={handleAddNew} style={{ width: 'auto', padding: '0.5rem 1rem', marginTop: 0 }}>
+          <button type="button" className="submit-btn" onClick={handleAddNew} style={{ width: 'auto', padding: '0.55rem 1.1rem', marginTop: 0 }}>
             <Plus size={18} /> Add New
           </button>
         </div>
@@ -79,35 +80,39 @@ export const AdminServices = observer(() => {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {services.map(s => (
-              <div key={s.id} style={{ padding: '1rem', background: 'rgba(255,255,255,0.03)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <div style={{ padding: '0.75rem', background: 'rgba(255,0,255,0.1)', borderRadius: '8px', marginRight: '1rem', color: 'var(--primary)' }}>
-                    {s.type === 'INTERNAL' ? <Package size={24} /> : <Code size={24} />}
+              <div key={s.id} className="admin-item-card">
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+                  <div className="admin-icon-badge">
+                    {s.type === 'INTERNAL' ? <Package size={22} /> : <Code size={22} />}
                   </div>
-                  
-                  <div style={{ flex: 1 }}>
-                    <h4 style={{ margin: '0 0 0.25rem 0' }}>{s.name}</h4>
+
+                  <div style={{ flex: '1 1 220px', minWidth: 0 }}>
+                    <h4 style={{ margin: '0 0 0.25rem 0', color: 'var(--text-main)' }}>{s.name}</h4>
                     <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--dash-muted)' }}>{s.description || 'No description'}</p>
                   </div>
-                  
-                  <div style={{ marginRight: '1.5rem' }}>
-                    <span style={{ fontSize: '0.75rem', padding: '0.25rem 0.5rem', background: 'rgba(255,255,255,0.1)', borderRadius: '4px' }}>
+
+                  <div>
+                    <span className="admin-pill">
                       {s.type === 'INTERNAL' ? 'Internal Tool' : 'API License'}
                     </span>
                   </div>
 
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => handleEditClick(s)}
-                      style={{ background: 'rgba(255,255,255,0.1)', border: 'none', color: 'white', padding: '0.5rem', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      className="admin-icon-btn"
                       title="Edit Service"
+                      aria-label={`Edit ${s.name}`}
                     >
                       <Edit2 size={16} />
                     </button>
-                    <button 
+                    <button
+                      type="button"
                       onClick={() => handleDelete(s.id)}
-                      style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.3)', color: '#f87171', padding: '0.5rem', borderRadius: '6px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                      className="admin-icon-btn admin-icon-btn--danger"
                       title="Delete Service"
+                      aria-label={`Delete ${s.name}`}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -115,13 +120,13 @@ export const AdminServices = observer(() => {
                 </div>
 
                 {s.features && s.features.length > 0 && (
-                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--border-subtle)' }}>
                     <h5 style={{ fontSize: '0.75rem', color: 'var(--dash-muted)', margin: '0 0 0.5rem 0', textTransform: 'uppercase' }}>Associated Technical Features</h5>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                       {s.features.map((f, i) => {
                         const meta = FEATURE_METADATA[f as FeatureID];
                         return (
-                          <span key={i} style={{ fontSize: '0.75rem', background: 'rgba(0, 242, 254, 0.1)', color: 'var(--primary)', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid rgba(0, 242, 254, 0.2)' }}>
+                          <span key={i} className="admin-pill admin-pill--accent">
                             {meta ? meta.name : f}
                           </span>
                         );

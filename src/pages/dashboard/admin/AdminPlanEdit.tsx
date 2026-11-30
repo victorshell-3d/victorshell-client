@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { adminApi } from '../../../api/services';
 import { adminStore } from '../../../store/AdminStore';
+import { getErrorMessage } from '../../../utils/errors';
 import { ArrowLeft, Save, ShieldCheck } from 'lucide-react';
 import { Box, Typography, Button, TextField, Card, CardContent, Checkbox, FormControlLabel, Grid, MenuItem, Divider } from '@mui/material';
 
@@ -11,7 +12,7 @@ export const AdminPlanEdit = observer(() => {
   const { id } = useParams<{ id: string }>();
   const isEditing = Boolean(id && id !== 'new');
 
-  const { plans, services: availableServices, isLoading } = adminStore;
+  const { plans, services: availableServices } = adminStore;
 
   const [name, setName] = useState('');
   const [monthlyPrice, setMonthlyPrice] = useState<number | ''>('');
@@ -122,9 +123,9 @@ export const AdminPlanEdit = observer(() => {
       }
       await adminStore.fetchPlans(true);
       navigate('/dashboard/admin/plans');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert('Failed to save plan: ' + (err.response?.data?.message || err.message));
+      alert('Failed to save plan: ' + getErrorMessage(err, 'Unknown error', true));
     } finally {
       setIsSaving(false);
     }
@@ -132,7 +133,7 @@ export const AdminPlanEdit = observer(() => {
 
   return (
     <Box sx={{ pb: 6, maxWidth: 1000, mx: 'auto' }}>
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Button
           startIcon={<ArrowLeft />}
           onClick={() => navigate('/dashboard/admin/plans')}
@@ -161,7 +162,7 @@ export const AdminPlanEdit = observer(() => {
 
       <Grid container spacing={3}>
         <Grid item xs={12} md={6}>
-          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)', height: '100%' }}>
+          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
                 General Configuration
@@ -190,7 +191,7 @@ export const AdminPlanEdit = observer(() => {
         </Grid>
 
         <Grid item xs={12} md={6}>
-          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)', height: '100%' }}>
+          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 3 }}>
                 Commercial Pricing (USD)
@@ -228,10 +229,10 @@ export const AdminPlanEdit = observer(() => {
         </Grid>
 
         <Grid item xs={12}>
-          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <Card elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
-                <ShieldCheck color="#10b981" /> VST Matrix & Module Entitlements
+                <ShieldCheck color="var(--status-success-text)" /> VST Matrix & Module Entitlements
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
                 Select modules included in this plan and fine-tune feature quotas.
@@ -255,7 +256,7 @@ export const AdminPlanEdit = observer(() => {
 
                   return (
                     <Grid item xs={12} key={s.id}>
-                      <Box sx={{ p: 2, borderRadius: 2, bgcolor: isChecked ? 'rgba(16, 185, 129, 0.04)' : '#050505', border: isChecked ? '1px solid rgba(16, 185, 129, 0.2)' : '1px solid rgba(255,255,255,0.05)' }}>
+                      <Box sx={{ p: 2, borderRadius: 2, bgcolor: isChecked ? 'var(--status-success-bg)' : 'var(--bg-subtle)', border: '1px solid', borderColor: isChecked ? 'var(--status-success-border)' : 'divider' }}>
                         <FormControlLabel
                           control={
                             <Checkbox
@@ -265,15 +266,15 @@ export const AdminPlanEdit = observer(() => {
                             />
                           }
                           label={
-                            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: isChecked ? '#10b981' : 'white' }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 700, color: isChecked ? 'var(--status-success-text)' : 'text.primary' }}>
                               {s.name}
                             </Typography>
                           }
                         />
 
                         {isChecked && featureList.length > 0 && (
-                          <Box sx={{ mt: 2, pl: 4 }}>
-                            <Divider sx={{ mb: 2, borderColor: 'rgba(255,255,255,0.05)' }} />
+                          <Box sx={{ mt: 2, pl: { xs: 1, sm: 4 } }}>
+                            <Divider sx={{ mb: 2 }} />
                             <Grid container spacing={2}>
                               {featureList.map(fid => {
                                 const currentLimit = selectedServices[stringId]?.[fid] ?? -1;

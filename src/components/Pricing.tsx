@@ -2,12 +2,15 @@ import { useEffect, useState, useRef } from 'react';
 import { CheckCircle } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import { useNavigate } from 'react-router-dom';
-import { appStore } from '../store/AppStore';
+import { appStore, type PlanServiceItem } from '../store/AppStore';
 import { FeatureID, FEATURE_METADATA } from '../constants/features';
 import { userApi } from '../api/services';
 import { useRazorpay } from 'react-razorpay';
 import { authStore } from '../store/auth/AuthStore';
 import { userStore } from '../store/UserStore';
+import type { RazorpayCheckoutOptions, RazorpayFailureResponse, RazorpaySuccessResponse } from '../types/razorpay';
+import { createRazorpayCheckout } from '../utils/razorpay';
+import { getErrorMessage } from '../utils/errors';
 
 export const Pricing = observer(() => {
   const { plans, isPublicDataLoading } = appStore;
@@ -52,13 +55,14 @@ export const Pricing = observer(() => {
         return;
       }
 
-      const options: any = {
+      const options: RazorpayCheckoutOptions = {
         key: data.key,
         name: "Victor Shell",
         description: "Software License",
-        order_id: data.order_id,
-        subscription_id: data.subscription_id,
-        handler: async (res: any) => {
+        ...(data.subscription_id
+          ? { subscription_id: data.subscription_id }
+          : { order_id: data.order_id, amount: data.amount, currency: data.currency }),
+        handler: async (res: RazorpaySuccessResponse) => {
           try {
             await userApi.verifySubscriptionPayment({
               plan_id: planId,
@@ -71,9 +75,9 @@ export const Pricing = observer(() => {
             alert('Subscription active. Welcome to Victor Shell.');
             userStore.fetchMyData(true);
             navigate('/dashboard/subscriptions');
-          } catch (err: any) {
+          } catch (err: unknown) {
             console.error('Payment verification failed', err);
-            alert(err.response?.data?.message || 'Payment verification failed');
+            alert(getErrorMessage(err, 'Payment verification failed'));
           }
         },
         theme: {
@@ -81,22 +85,14 @@ export const Pricing = observer(() => {
         },
       };
 
-      if (data.subscription_id) {
-        options.subscription_id = data.subscription_id;
-      } else {
-        options.order_id = data.order_id;
-        options.amount = data.amount;
-        options.currency = data.currency;
-      }
-
-      const rzp = new Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
+      const rzp = createRazorpayCheckout(Razorpay, options);
+      rzp.on('payment.failed', (response: RazorpayFailureResponse) => {
         alert(`Payment Failed: ${response.error.description}`);
       });
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to initiate subscription', err);
-      alert(err.response?.data?.message || 'Failed to initiate purchase');
+      alert(getErrorMessage(err, 'Failed to initiate purchase'));
     } finally {
       setIsProcessing(null);
     }
@@ -237,7 +233,7 @@ export const Pricing = observer(() => {
                   </div>
 
                   <ul className="price-features">
-                    {plan.services.map((s: any) => {
+                    {plan.services.map((s: PlanServiceItem) => {
                       const featureIds = s.features || [];
                       if (featureIds.length === 0) return null;
                       return (

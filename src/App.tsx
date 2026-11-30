@@ -1,8 +1,9 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 import { authStore } from './store/auth/AuthStore';
+import { appStore } from './store/AppStore';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Lazy loaded pages
@@ -49,6 +50,13 @@ const LoadingFallback = () => (
 );
 
 const App = observer(() => {
+  const { theme } = appStore;
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+  }, [theme]);
+
   return (
     <HelmetProvider>
       <ErrorBoundary>

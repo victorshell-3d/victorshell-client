@@ -3,13 +3,15 @@ import { observer } from 'mobx-react-lite';
 import { userStore } from '../../store/UserStore';
 import { userApi } from '../../api/services';
 import { useRazorpay } from 'react-razorpay';
+import type { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../types/razorpay';
+import { createRazorpayCheckout } from '../../utils/razorpay';
+import { getErrorCode, getErrorMessage } from '../../utils/errors';
 import {
   Box, Typography, Button, Card, CardContent, Dialog, DialogTitle,
   DialogContent, DialogActions, TextField, Select, MenuItem,
-  FormControl, InputLabel, Chip, IconButton, Tooltip, Alert
+  FormControl, InputLabel, Chip, Alert
 } from '@mui/material';
-import { Add, Download, Delete, Key, InfoOutlined } from '@mui/icons-material';
-import { Link } from 'react-router-dom';
+import { Add, Delete, Key } from '@mui/icons-material';
 
 export const ApiKeys = observer(() => {
   const [open, setOpen] = useState(false);
@@ -32,13 +34,13 @@ export const ApiKeys = observer(() => {
       setIsBuyingSeat(true);
       const { data } = await userApi.createExtraSeatOrder(selectedSubId);
       
-      const options: any = {
+      const options: RazorpayCheckoutOptions = {
         key: data.key,
         name: "VictorShell Infrastructure",
         description: "Extra Domain Seat Subscription (+50%)",
         subscription_id: data.subscription_id,
         currency: 'USD',
-        handler: async (res: any) => {
+        handler: async (res: RazorpaySuccessResponse) => {
           try {
             await userApi.verifySubscriptionPayment({
               plan_id: data.plan_id,
@@ -51,17 +53,17 @@ export const ApiKeys = observer(() => {
             setError(null);
             setErrorCode(null);
             await userStore.fetchMyData(true);
-          } catch (err: any) {
-            alert(err.response?.data?.message || 'Payment verification failed');
+          } catch (err: unknown) {
+            alert(getErrorMessage(err, 'Payment verification failed'));
           }
         },
         theme: { color: "#6366f1" },
       };
 
-      const rzp = new Razorpay(options);
+      const rzp = createRazorpayCheckout(Razorpay, options);
       rzp.open();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to purchase extra seat.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to purchase extra seat.'));
     } finally {
       setIsBuyingSeat(false);
     }
@@ -87,9 +89,9 @@ export const ApiKeys = observer(() => {
       setOpen(false);
       setSelectedSubId('');
       setDomainsInput('');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to generate API Key');
-      setErrorCode(err.response?.data?.code || null);
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to generate API Key'));
+      setErrorCode(getErrorCode(err));
     } finally {
       setIsGenerating(false);
     }
@@ -102,8 +104,8 @@ export const ApiKeys = observer(() => {
     try {
       await userApi.deleteApiKey(id);
       await userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to revoke API key.');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to revoke API key.'));
     }
   };
 
@@ -114,7 +116,7 @@ export const ApiKeys = observer(() => {
 
   return (
     <Box sx={{ pb: 4, maxWidth: 1000 }}>
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, textTransform: 'uppercase', letterSpacing: 1 }}>
             API KEYS
@@ -136,7 +138,7 @@ export const ApiKeys = observer(() => {
       {userStore.isLoading ? (
         <Typography>Loading...</Typography>
       ) : userStore.apiKeys.length === 0 ? (
-        <Card elevation={0} sx={{ textAlign: 'center', py: 8, px: 2, background: 'rgba(255,255,255,0.02)' }}>
+        <Card elevation={0} sx={{ textAlign: 'center', py: 8, px: 2 }}>
           <Key sx={{ fontSize: 64, color: 'primary.main', mb: 2, opacity: 0.8 }} />
           <Typography variant="h5" sx={{ mb: 1, fontWeight: 600 }}>Welcome to your License Manager</Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 600, mx: 'auto' }}>
@@ -152,18 +154,17 @@ export const ApiKeys = observer(() => {
           }).map(keyData => {
             const sub = userStore.subscriptions.find(s => s.id === keyData.subscription_id);
             const moduleName = sub ? sub.plan.name : `Module ID: ${keyData.subscription_id}`;
-            const primaryDomain = (keyData.allowed_domains && keyData.allowed_domains.filter((d: string) => d !== 'localhost' && d !== '127.0.0.1')[0]) || 'localhost';
 
             return (
-              <Card key={keyData.id} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)' }}>
+              <Card key={keyData.id} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
                 <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, pb: 1.5, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 2, pb: 1.5, borderBottom: '1px solid', borderColor: 'divider' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                      <Typography variant="h6" sx={{ fontWeight: 700, color: '#c084fc' }}>
+                      <Typography variant="h6" sx={{ fontWeight: 700, color: 'var(--accent-2)' }}>
                         {moduleName}
                       </Typography>
                     </Box>
-                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Button
                         variant="outlined"
                         color="secondary"
@@ -176,7 +177,7 @@ export const ApiKeys = observer(() => {
                           navigator.clipboard.writeText(configStr);
                           alert('JS Configuration snippet copied to clipboard!');
                         }}
-                        sx={{ borderColor: 'rgba(255,255,255,0.2)', textTransform: 'none', fontSize: '0.8rem' }}
+                        sx={{ borderColor: 'divider', textTransform: 'none', fontSize: '0.8rem' }}
                       >
                         Copy JS Config
                       </Button>
@@ -195,12 +196,12 @@ export const ApiKeys = observer(() => {
                   </Box>
 
                   <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
-                    <Box sx={{ flex: 1, minWidth: 220 }}>
+                    <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 220 } }}>
                       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
                         AUTO-SYNC API KEY (public_id)
                       </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#050505', p: 1, px: 1.5, borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.08)' }}>
-                        <Typography variant="body2" sx={{ fontFamily: 'monospace', flex: 1, color: '#10b981', fontWeight: 600 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'var(--surface-code)', p: 1, px: 1.5, borderRadius: 1.5, border: '1px solid var(--border-subtle)', minWidth: 0 }}>
+                        <Typography variant="body2" sx={{ fontFamily: 'var(--font-mono)', flex: 1, color: 'var(--status-success-text)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {keyData.public_id || 'Generating...'}
                         </Typography>
                         <Button
@@ -216,12 +217,12 @@ export const ApiKeys = observer(() => {
                       </Box>
                     </Box>
 
-                    <Box sx={{ flex: 1, minWidth: 220 }}>
+                    <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 220 } }}>
                       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block', mb: 0.5 }}>
                         OFFLINE FALLBACK JWT TOKEN
                       </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: '#050505', p: 1, px: 1.5, borderRadius: 1.5, border: '1px solid rgba(255,255,255,0.08)' }}>
-                        <Typography variant="body2" sx={{ fontFamily: 'monospace', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.7 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'var(--surface-code)', p: 1, px: 1.5, borderRadius: 1.5, border: '1px solid var(--border-subtle)', minWidth: 0 }}>
+                        <Typography variant="body2" sx={{ fontFamily: 'var(--font-mono)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'text.secondary' }}>
                           {keyData.key}
                         </Typography>
                         <Button
@@ -238,7 +239,7 @@ export const ApiKeys = observer(() => {
                     </Box>
                   </Box>
 
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
                     <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
                       Allowed Domains:
                     </Typography>
@@ -253,9 +254,9 @@ export const ApiKeys = observer(() => {
         </Box>
       )}
 
-      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { bgcolor: 'background.paper', backgroundImage: 'none' } }}>
+      <Dialog open={open} onClose={() => setOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ fontWeight: 700 }}>Generate API Key</DialogTitle>
-        <DialogContent dividers sx={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+        <DialogContent dividers sx={{ borderColor: 'divider' }}>
           {error && (
             <Alert 
               severity="error" 

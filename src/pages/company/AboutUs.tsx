@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Link } from 'react-router-dom';
 import { GlassCard } from '../../components/ui';
@@ -53,6 +54,8 @@ export const AboutUs = () => {
           content="VictorShell is the leading Web3D SaaS Platform. Learn about our mission to democratize high-performance 3D experiences for global e-commerce brands."
         />
       </Helmet>
+
+      <Navbar />
 
       {/* ── Hero ───────────────────────────────────────────────────── */}
       <section className="vs-hero-banner">

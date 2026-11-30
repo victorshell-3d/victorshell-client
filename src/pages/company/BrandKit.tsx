@@ -1,7 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Accordion, Alert, Badge, Button, Checkbox, ControlPanel, GlassCard, IconButton, Input, Modal, ProgressBar, RadioGroup, Select, SliderControl, Stepper, SwatchPicker, Switch, Tabs, Toast, Toolbar, Tooltip } from '../../components/ui';
+import { observer } from 'mobx-react-lite';
+import { appStore } from '../../store/AppStore';
+import { Navbar } from '../../components/layout/Navbar';
+import { Footer } from '../../components/layout/Footer';
+import { Accordion, Alert, Badge, Button, Checkbox, ControlPanel, GlassCard, IconButton, Input, Modal, ProgressBar, RadioGroup, Select, SliderControl, Stepper, SwatchPicker, Switch, Tabs, Toast, Toolbar } from '../../components/ui';
 import { Camera, Maximize2, RotateCcw, Sun, Box, Eye } from 'lucide-react';
 
 const COLOR_TOKENS = [
@@ -15,10 +19,8 @@ const COLOR_TOKENS = [
   { name: 'Glass Border', varName: '--glass-border' },
 ];
 
-export const BrandKit: React.FC = () => {
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-    return (document.documentElement.getAttribute('data-theme') as 'dark' | 'light') || 'dark';
-  });
+export const BrandKit: React.FC = observer(() => {
+  const { theme } = appStore;
   const [computedColors, setComputedColors] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState('Monthly');
   const [activeTool, setActiveTool] = useState('orbit');
@@ -46,10 +48,7 @@ export const BrandKit: React.FC = () => {
   }, [theme]);
 
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('theme', next);
+    appStore.toggleTheme();
   };
 
   return (
@@ -61,14 +60,15 @@ export const BrandKit: React.FC = () => {
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
         color: 'var(--text-main)',
-        fontFamily: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif",
       }}
     >
       <Helmet>
         <title>Brand Kit & Theme System | VictorShell</title>
       </Helmet>
 
-      <main style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '3rem 5% 5rem' }}>
+      <Navbar />
+
+      <main style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '7.5rem 5% 5rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '3rem' }}>
           <div>
             <Link to="/" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.9rem', display: 'inline-block', marginBottom: '1rem' }}>
@@ -315,6 +315,7 @@ export const BrandKit: React.FC = () => {
 
         <Toast open={toastOpen} message="GLB scene exported successfully." />
       </main>
+      <Footer />
     </div>
   );
-};
+});

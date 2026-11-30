@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { GlassCard, PageContainer, PageHeader } from '../../components/ui';
 
@@ -10,6 +11,8 @@ export const RefundPolicy: React.FC = () => {
         <title>Refund Policy | VictorShell</title>
         <meta name="description" content="VictorShell Refund and Cancellation Policy" />
       </Helmet>
+
+      <Navbar />
 
       <PageContainer size="md">
         <PageHeader

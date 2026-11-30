@@ -1,5 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../../api/services';
+import { getErrorMessage } from '../../../utils/errors';
+
+interface AdminUserSubscription {
+  id: number;
+  status: string;
+  plan?: {
+    id?: string | number;
+    name?: string;
+  } | null;
+}
 
 interface User {
   id: number;
@@ -7,7 +17,7 @@ interface User {
   email: string;
   role: string;
   created_at: string;
-  subscriptions?: any[];
+  subscriptions?: AdminUserSubscription[];
 }
 
 export const AdminUsers = () => {
@@ -26,7 +36,19 @@ export const AdminUsers = () => {
   };
 
   useEffect(() => {
-    fetchUsers();
+    // Define the async loader inside the effect to satisfy react-hooks/set-state-in-effect.
+    // fetchUsers() is kept as a named function for the manual refresh button and post-action reloads.
+    const load = async () => {
+      try {
+        const response = await adminApi.getUsers();
+        setUsers(response.data.users || []);
+      } catch (error) {
+        console.error('Failed to fetch users', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void load();
   }, []);
 
   const handleCancelSubscription = async (userId: number, subId: number) => {
@@ -34,8 +56,8 @@ export const AdminUsers = () => {
     try {
       await adminApi.cancelSubscription(subId);
       fetchUsers();
-    } catch (err: any) {
-      alert('Failed to cancel subscription: ' + (err.response?.data?.message || err.message));
+    } catch (err: unknown) {
+      alert('Failed to cancel subscription: ' + getErrorMessage(err, 'Unknown error', true));
     }
   };
 
@@ -51,74 +73,57 @@ export const AdminUsers = () => {
       </div>
 
       <div className="settings-card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <h3 style={{ margin: 0 }}>Registered Users</h3>
-          <button 
-            onClick={fetchUsers} 
-            style={{ background: 'none', border: 'none', color: 'var(--primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', fontSize: '0.8rem' }}
+        <div className="admin-toolbar">
+          <h3 style={{ margin: 0, borderBottom: 'none', paddingBottom: 0 }}>Registered Users</h3>
+          <button
+            type="button"
+            onClick={fetchUsers}
+            className="admin-link-btn"
             title="Refresh Data"
           >
-            (Refresh List)
+            Refresh List
           </button>
         </div>
 
-        <div style={{ 
-          background: 'rgba(255,255,255,0.03)',
-          border: '1px solid rgba(255,255,255,0.05)',
-          borderRadius: '8px',
-          overflowX: 'auto'
-        }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <div className="admin-table-wrap">
+          <table className="admin-table">
             <thead>
-              <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.2)' }}>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>ID</th>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>Name</th>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>Email</th>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>Role</th>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>Active Plan</th>
-                <th style={{ padding: '1rem', color: 'var(--dash-muted)', fontWeight: 500, fontSize: '0.85rem' }}>Actions</th>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Active Plan</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {users.map(user => {
-                const activeSub = user.subscriptions && user.subscriptions.length > 0 ? user.subscriptions[0] : null;
                 return (
-                <tr key={user.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                  <td style={{ padding: '1rem', color: 'var(--text-main)', fontSize: '0.9rem' }}>{user.id}</td>
-                  <td style={{ padding: '1rem', color: 'var(--text-main)', fontSize: '0.9rem' }}>{user.name}</td>
-                  <td style={{ padding: '1rem', color: 'var(--text-main)', fontSize: '0.9rem' }}>{user.email}</td>
-                  <td style={{ padding: '1rem' }}>
-                    <span style={{
-                      background: user.role === 'SUPER_ADMIN' ? 'rgba(251, 191, 36, 0.1)' : 'rgba(255,255,255,0.05)',
-                      color: user.role === 'SUPER_ADMIN' ? '#fbbf24' : 'var(--text-main)',
-                      padding: '0.3rem 0.6rem',
-                      borderRadius: '4px',
-                      fontSize: '0.8rem',
-                      fontWeight: 600
-                    }}>
+                <tr key={user.id}>
+                  <td>{user.id}</td>
+                  <td>{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>
+                    <span className={`admin-pill ${user.role === 'SUPER_ADMIN' ? 'admin-pill--warning' : ''}`}>
                       {user.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Customer'}
                     </span>
                   </td>
-                  <td style={{ padding: '1rem', fontSize: '0.9rem' }}>
+                  <td>
                     {user.subscriptions && user.subscriptions.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {user.subscriptions.map((sub: any) => (
-                          <div key={sub.id} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {user.subscriptions.map((sub: AdminUserSubscription) => (
+                          <div key={sub.id} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                             <span style={{ 
-                              color: sub.status === 'active' ? '#10b981' : sub.status === 'refund_requested' ? '#f59e0b' : '#94a3b8',
+                              color: sub.status === 'active' ? 'var(--status-success-text)' : sub.status === 'refund_requested' ? 'var(--status-warning-text)' : 'var(--text-muted)',
                               fontWeight: 600
                             }}>
                               {sub.plan?.name || 'Unknown Plan'}
                             </span>
-                            <span style={{
-                              fontSize: '0.65rem',
-                              padding: '0.1rem 0.4rem',
-                              borderRadius: '3px',
-                              fontWeight: 700,
-                              textTransform: 'uppercase',
-                              background: sub.status === 'active' ? 'rgba(16, 185, 129, 0.15)' : sub.status === 'refund_requested' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255, 255, 255, 0.05)',
-                              color: sub.status === 'active' ? '#10b981' : sub.status === 'refund_requested' ? '#f59e0b' : '#94a3b8'
-                            }}>
+                            <span
+                              className={`admin-pill ${sub.status === 'active' ? 'admin-pill--success' : sub.status === 'refund_requested' ? 'admin-pill--warning' : ''}`}
+                              style={{ fontSize: '0.65rem', textTransform: 'uppercase' }}
+                            >
                               {sub.status}
                             </span>
                           </div>
@@ -128,29 +133,30 @@ export const AdminUsers = () => {
                       <span style={{ color: 'var(--dash-muted)' }}>None</span>
                     )}
                   </td>
-                  <td style={{ padding: '1rem' }}>
+                  <td>
                     {user.subscriptions && user.subscriptions.length > 0 ? (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {user.subscriptions.map((sub: any) => (
-                          <div key={sub.id} style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        {user.subscriptions.map((sub: AdminUserSubscription) => (
+                          <div key={sub.id} style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                             {sub.status === 'refund_requested' && (
                               <button
+                                type="button"
                                 onClick={async () => {
                                   if (!window.confirm(`Approve and issue Razorpay refund for ${sub.plan?.name || 'this plan'}?`)) return;
                                   try {
                                     await adminApi.processRefund(sub.id);
                                     alert('Refund issued & license revoked successfully!');
                                     fetchUsers();
-                                  } catch (err: any) {
-                                    alert('Failed to process refund: ' + (err.response?.data?.message || err.message));
+                                  } catch (err: unknown) {
+                                    alert('Failed to process refund: ' + getErrorMessage(err, 'Unknown error', true));
                                   }
                                 }}
                                 style={{
-                                  background: 'rgba(245, 158, 11, 0.15)',
-                                  color: '#f59e0b',
-                                  border: '1px solid rgba(245, 158, 11, 0.3)',
-                                  padding: '0.3rem 0.6rem',
-                                  borderRadius: '4px',
+                                  background: 'var(--status-warning-bg)',
+                                  color: 'var(--status-warning-text)',
+                                  border: '1px solid var(--status-warning-border)',
+                                  padding: '0.3rem 0.65rem',
+                                  borderRadius: '6px',
                                   cursor: 'pointer',
                                   fontSize: '0.75rem',
                                   fontWeight: 600
@@ -161,13 +167,14 @@ export const AdminUsers = () => {
                             )}
                             {['active', 'trialing'].includes(sub.status) && (
                               <button
+                                type="button"
                                 onClick={() => handleCancelSubscription(user.id, sub.id)}
                                 style={{
-                                  background: 'rgba(239, 68, 68, 0.1)',
-                                  color: '#ef4444',
-                                  border: '1px solid rgba(239, 68, 68, 0.2)',
-                                  padding: '0.3rem 0.6rem',
-                                  borderRadius: '4px',
+                                  background: 'var(--status-error-bg)',
+                                  color: 'var(--status-error-text)',
+                                  border: '1px solid var(--status-error-border)',
+                                  padding: '0.3rem 0.65rem',
+                                  borderRadius: '6px',
                                   cursor: 'pointer',
                                   fontSize: '0.75rem',
                                   fontWeight: 600

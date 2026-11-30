@@ -2,11 +2,11 @@ import { defineConfig, normalizePath } from 'vite'
 import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
 import crypto from 'crypto'
-import { viteStaticCopy } from 'vite-plugin-static-copy'
+import { viteStaticCopy, type Target } from 'vite-plugin-static-copy'
 import path from 'path'
 import fs from 'fs'
 
-const copyTargets: any[] = [
+const copyTargets: Target[] = [
   {
     src: normalizePath(path.resolve(__dirname, 'node_modules/@trikomi/core/dist/emscripten-module.wasm')),
     dest: ''
@@ -37,7 +37,7 @@ function getSecurityCode() {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   server: {
-    https: true as any,
+    https: {},
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',

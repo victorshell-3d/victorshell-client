@@ -7,7 +7,8 @@ let spaceHumGain: GainNode | null = null;
 export const initAudioEngine = () => {
   if (audioCtx) return;
   
-  const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
   audioCtx = new AudioContextClass();
   
   spaceHumOsc = audioCtx.createOscillator();

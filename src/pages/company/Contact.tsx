@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Alert, Button, Checkbox, GlassCard, Input, PageContainer, PageHeader, Select, Stack, Textarea } from '../../components/ui';
 
@@ -27,7 +27,7 @@ export const Contact = () => {
       } else {
         setStatus('error');
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
     }
   };
@@ -38,6 +38,8 @@ export const Contact = () => {
         <title>Contact Sales | VictorShell</title>
         <meta name="description" content="Get in touch with the VictorShell team to discuss your custom 3D configurator needs." />
       </Helmet>
+
+      <Navbar />
 
       <PageContainer size="sm">
         <PageHeader

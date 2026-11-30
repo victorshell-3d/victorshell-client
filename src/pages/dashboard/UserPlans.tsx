@@ -1,10 +1,13 @@
 import { observer } from 'mobx-react-lite';
 import { useEffect, useState } from 'react';
-import { appStore } from '../../store/AppStore';
+import { appStore, type PlanServiceItem } from '../../store/AppStore';
 import { userStore } from '../../store/UserStore';
 import { userApi } from '../../api/services';
 import { useRazorpay } from 'react-razorpay';
-import { Box, Typography, Card, CardContent, Grid, Button, CircularProgress, Chip, ToggleButtonGroup, ToggleButton } from '@mui/material';
+import type { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../types/razorpay';
+import { createRazorpayCheckout } from '../../utils/razorpay';
+import { getErrorMessage } from '../../utils/errors';
+import { Box, Typography, Card, CardContent, Button, CircularProgress, Chip, ToggleButtonGroup, ToggleButton } from '@mui/material';
 import { Zap, Check } from 'lucide-react';
 
 export const UserPlans = observer(() => {
@@ -27,12 +30,12 @@ export const UserPlans = observer(() => {
         userStore.fetchMyData(true);
         return;
       }
-      const options: any = {
+      const options: RazorpayCheckoutOptions = {
         key: data.key,
         name: "VictorShell",
         description: "License Purchase",
         ...(data.subscription_id ? { subscription_id: data.subscription_id, currency: 'USD' } : { order_id: data.order_id, amount: data.amount, currency: data.currency }),
-        handler: async (res: any) => {
+        handler: async (res: RazorpaySuccessResponse) => {
           try {
             await userApi.verifySubscriptionPayment({
               plan_id: planId,
@@ -44,16 +47,16 @@ export const UserPlans = observer(() => {
             });
             alert('Subscription activated successfully!');
             userStore.fetchMyData(true);
-          } catch (err: any) {
-            alert(err.response?.data?.message || 'Payment verification failed');
+          } catch (err: unknown) {
+            alert(getErrorMessage(err, 'Payment verification failed'));
           }
         },
         theme: { color: "#6366f1" },
       };
-      const rzp = new Razorpay(options);
+      const rzp = createRazorpayCheckout(Razorpay, options);
       rzp.open();
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to initiate purchase');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to initiate purchase'));
     } finally {
       setProcessingId(null);
     }
@@ -65,8 +68,8 @@ export const UserPlans = observer(() => {
       await userApi.activateTrial(planId);
       alert('Free Trial activated!');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to activate trial');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to activate trial'));
     } finally {
       setProcessingId(null);
     }
@@ -90,18 +93,20 @@ export const UserPlans = observer(() => {
           onChange={(_, value) => value && setBillingCycle(value)}
           size="small"
           sx={{
-            bgcolor: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            bgcolor: 'var(--bg-subtle)',
+            border: '1px solid var(--glass-border)',
+            flexWrap: 'wrap',
             '& .MuiToggleButton-root': {
               color: 'text.secondary',
               px: 2,
               py: 0.75,
               fontWeight: 600,
               fontSize: '0.8rem',
+              borderColor: 'var(--border-subtle)',
               '&.Mui-selected': {
-                bgcolor: '#6366f1',
-                color: '#fff',
-                '&:hover': { bgcolor: '#4f46e5' }
+                bgcolor: 'var(--accent-1)',
+                color: 'var(--btn-primary-text)',
+                '&:hover': { bgcolor: 'var(--accent-1-hover)' }
               }
             }
           }}
@@ -119,7 +124,7 @@ export const UserPlans = observer(() => {
       ) : (
         <Box sx={{ 
           display: 'grid', 
-          gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(300px, 1fr))' }, 
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fill, minmax(280px, 1fr))' }, 
           gap: 3, 
           alignItems: 'stretch' 
         }}>
@@ -137,20 +142,20 @@ export const UserPlans = observer(() => {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  bgcolor: 'rgba(15, 23, 42, 0.6)',
-                  border: isSubscribed ? '1px solid #10b981' : '1px solid rgba(255,255,255,0.08)',
+                  border: isSubscribed ? '1px solid var(--status-success)' : '1px solid var(--card-border)',
                   borderRadius: 3,
                   p: 2.5,
-                  transition: 'all 0.2s ease',
+                  transition: 'transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease',
                   '&:hover': {
-                    borderColor: isSubscribed ? '#10b981' : 'rgba(99, 102, 241, 0.4)',
-                    transform: 'translateY(-2px)'
+                    borderColor: isSubscribed ? 'var(--status-success)' : 'var(--accent-1)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: 'var(--card-shadow-hover)'
                   }
                 }}
               >
                 <CardContent sx={{ p: '0 !important', mb: 2, flex: '1 1 auto', display: 'flex', flexDirection: 'column' }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1.5 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem', color: '#fff' }}>
+                    <Typography variant="h6" sx={{ fontWeight: 700, fontSize: '1.1rem', color: 'text.primary' }}>
                       {plan.name}
                     </Typography>
                     {isSubscribed && (
@@ -159,7 +164,7 @@ export const UserPlans = observer(() => {
                   </Box>
 
                   <Box sx={{ mb: 2 }}>
-                    <Typography variant="h4" component="span" sx={{ fontWeight: 800, color: '#fff' }}>
+                    <Typography variant="h4" component="span" sx={{ fontWeight: 800, color: 'text.primary' }}>
                       {price !== null ? `$${price}` : 'Custom'}
                     </Typography>
                     <Typography variant="body2" component="span" color="text.secondary" sx={{ ml: 0.5 }}>
@@ -172,10 +177,10 @@ export const UserPlans = observer(() => {
                       <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, display: 'block', mb: 1 }}>
                         INCLUDED MODULES:
                       </Typography>
-                      {plan.services.map((svc: any) => (
+                      {plan.services.map((svc: PlanServiceItem) => (
                         <Box key={svc.id} sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-                          <Check size={14} color="#10b981" />
-                          <Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.8)' }}>
+                          <Check size={14} color="var(--status-success-text)" />
+                          <Typography variant="body2" sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
                             {svc.name}
                           </Typography>
                         </Box>
@@ -192,12 +197,15 @@ export const UserPlans = observer(() => {
                     onClick={() => handleBuy(Number(plan.id))}
                     startIcon={processingId === plan.id ? <CircularProgress size={16} color="inherit" /> : <Zap size={16} />}
                     sx={{
-                      bgcolor: '#6366f1',
-                      color: '#fff',
+                      background: processingId === plan.id || isSubscribed ? undefined : 'var(--btn-primary-bg)',
+                      color: processingId === plan.id || isSubscribed ? undefined : 'var(--btn-primary-text)',
                       fontWeight: 700,
                       py: 1,
                       textTransform: 'none',
-                      '&:hover': { bgcolor: '#4f46e5' }
+                      boxShadow: processingId === plan.id || isSubscribed ? 'none' : 'var(--btn-primary-shadow)',
+                      '&:hover': {
+                        boxShadow: 'var(--btn-primary-shadow-hover)'
+                      }
                     }}
                   >
                     {isSubscribed ? 'Subscribed' : 'Purchase Plan'}
@@ -210,13 +218,13 @@ export const UserPlans = observer(() => {
                       disabled={processingId === plan.id}
                       onClick={() => handleTrial(Number(plan.id))}
                       sx={{
-                        borderColor: 'rgba(255,255,255,0.15)',
+                        borderColor: 'divider',
                         color: 'text.secondary',
                         fontWeight: 600,
                         py: 0.75,
                         fontSize: '0.8rem',
                         textTransform: 'none',
-                        '&:hover': { borderColor: 'rgba(255,255,255,0.3)', color: '#fff' }
+                        '&:hover': { borderColor: 'var(--accent-1)', color: 'text.primary', bgcolor: 'var(--surface-hover)' }
                       }}
                     >
                       Start {plan.trialDays >= 30 ? '1-Month' : `${plan.trialDays}-Day`} Free Trial

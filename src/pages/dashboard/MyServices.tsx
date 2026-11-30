@@ -1,14 +1,16 @@
 import { observer } from 'mobx-react-lite';
 import { useState, useEffect } from 'react';
 import { userApi } from '../../api/services';
-import { Key, Globe, ExternalLink, Package, X, Trash2, Copy } from 'lucide-react';
+import { Key, Globe, ExternalLink, Trash2, Copy } from 'lucide-react';
 import { userStore } from '../../store/UserStore';
 import { useRazorpay } from 'react-razorpay';
+import type { RazorpayCheckoutOptions, RazorpaySuccessResponse } from '../../types/razorpay';
+import { createRazorpayCheckout } from '../../utils/razorpay';
+import { getErrorCode, getErrorMessage } from '../../utils/errors';
 import { Box, Typography, Card, CardContent, Divider, Select, MenuItem, TextField, Button, Dialog, DialogTitle, DialogContent, DialogActions, IconButton, List, ListItem, ListItemIcon, ListItemText, Alert, Tooltip } from '@mui/material';
 
 export const MyServices = observer(() => {
   const { services, apiKeys, subscriptions, isLoading, error } = userStore;
-  const [domainInputs, setDomainInputs] = useState<Record<string, string>>({});
   const [newKeyDomain, setNewKeyDomain] = useState<string>('');
   const [selectedSub, setSelectedSub] = useState<number | ''>('');
   
@@ -33,12 +35,12 @@ export const MyServices = observer(() => {
       await userApi.generateApiKey([newKeyDomain.trim()], selectedSub as number);
       setNewKeyDomain('');
       userStore.fetchMyData(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to generate key', err);
-      if (err.response?.data?.code === 'SEAT_LIMIT_REACHED') {
+      if (getErrorCode(err) === 'SEAT_LIMIT_REACHED') {
         setShowSeatUpgradeModal(true);
       } else {
-        alert(err.response?.data?.message || 'Could not generate API Key. Ensure you have an active subscription.');
+        alert(getErrorMessage(err, 'Could not generate API Key. Ensure you have an active subscription.'));
       }
     }
   };
@@ -51,13 +53,13 @@ export const MyServices = observer(() => {
       
       const { data } = await userApi.createExtraSeatOrder(activeSub.id);
       
-      const options: any = {
+      const options: RazorpayCheckoutOptions = {
         key: data.key,
         name: "VictorShell Infrastructure",
         description: "Extra Domain Seat Subscription (+50%)",
         subscription_id: data.subscription_id,
         currency: 'USD',
-        handler: async (res: any) => {
+        handler: async (res: RazorpaySuccessResponse) => {
           try {
             await userApi.verifySubscriptionPayment({
               plan_id: data.plan_id,
@@ -70,18 +72,18 @@ export const MyServices = observer(() => {
             alert('Extra domain seat subscription activated successfully!');
             setShowSeatUpgradeModal(false);
             userStore.fetchMyData(true);
-          } catch (err: any) {
-            alert(err.response?.data?.message || 'Payment verification failed');
+          } catch (err: unknown) {
+            alert(getErrorMessage(err, 'Payment verification failed'));
           }
         },
         theme: { color: "#ec4899" },
       };
 
-      const rzp = new Razorpay(options);
+      const rzp = createRazorpayCheckout(Razorpay, options);
       rzp.open();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      alert(err.response?.data?.message || "Failed to initiate subscription seat upgrade.");
+      alert(getErrorMessage(err, "Failed to initiate subscription seat upgrade."));
     } finally {
       setIsPurchasingSeat(false);
     }
@@ -95,9 +97,9 @@ export const MyServices = observer(() => {
         alert("Seat Removed Successfully! Your Razorpay subscription has been automatically downgraded and the overpaid pro-rated amount will be credited to your next billing cycle.");
         userStore.fetchMyData(true);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to remove seat', err);
-      alert(err.response?.data?.message || 'Failed to downgrade subscription seats.');
+      alert(getErrorMessage(err, 'Failed to downgrade subscription seats.'));
     }
   };
   const handleDeleteKey = async (keyId: string | number) => {
@@ -105,9 +107,9 @@ export const MyServices = observer(() => {
     try {
       await userApi.deleteApiKey(keyId);
       userStore.fetchMyData(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to delete API key', err);
-      alert(err.response?.data?.message || 'Failed to delete API key.');
+      alert(getErrorMessage(err, 'Failed to delete API key.'));
     }
   };
 
@@ -142,7 +144,7 @@ export const MyServices = observer(() => {
       {services.length > 0 && (
         <Card elevation={0} sx={{ p: { xs: 2, md: 4 } }}>
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-            <ExternalLink size={24} style={{ marginRight: '12px', color: '#ec4899' }} />
+            <ExternalLink size={24} style={{ marginRight: '12px', color: 'var(--accent-pink)' }} />
             <Typography variant="h5" sx={{ fontWeight: 700 }}>Global Access Modules</Typography>
           </Box>
           
@@ -166,13 +168,13 @@ export const MyServices = observer(() => {
 
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 3, mb: 4 }}>
             <Typography variant="h6" sx={{ fontWeight: 700 }}>Your API Keys</Typography>
-            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center', width: { xs: '100%', md: 'auto' } }}>
               <Select 
                 value={selectedSub} 
                 onChange={e => setSelectedSub(Number(e.target.value) || '')}
                 displayEmpty
                 size="small"
-                sx={{ minWidth: 200, bgcolor: 'background.paper' }}
+                sx={{ minWidth: { xs: '100%', sm: 200 } }}
               >
                 <MenuItem value="" disabled>Select Module to License</MenuItem>
                 {subscriptions.filter(s => s.status === 'active' || s.status === 'trialing').map(s => (
@@ -184,7 +186,7 @@ export const MyServices = observer(() => {
                 placeholder="Enter primary domain (e.g. myshop.com)"
                 value={newKeyDomain}
                 onChange={e => setNewKeyDomain(e.target.value)}
-                sx={{ minWidth: 250, bgcolor: 'background.paper' }}
+                sx={{ minWidth: { xs: '100%', sm: 250 } }}
               />
               <Button 
                 variant="outlined" 
@@ -223,11 +225,11 @@ export const MyServices = observer(() => {
               }
 
               return groups.map(([domain, keys]) => (
-                <Card key={domain} sx={{ bgcolor: 'background.paper', backgroundImage: 'none', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <Card key={domain} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider' }}>
                   <CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, pb: 2, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 3, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                        <Globe size={20} color="#6366f1" />
+                        <Globe size={20} color="var(--accent-1)" />
                         <Typography variant="h6" sx={{ fontWeight: 600 }}>{domain}</Typography>
                       </Box>
                       <Button 
@@ -243,7 +245,7 @@ export const MyServices = observer(() => {
                           alert('JS Configuration snippet copied to clipboard!');
                         }}
                         startIcon={<Copy size={16} />}
-                        sx={{ borderColor: 'rgba(255,255,255,0.2)' }}
+                        sx={{ borderColor: 'divider' }}
                       >
                         Copy JS Config
                       </Button>
@@ -258,9 +260,9 @@ export const MyServices = observer(() => {
                           const sub = subscriptions.find(s => s.id === k.subscription_id);
                           const moduleName = sub ? sub.plan.name : `Module ID: ${k.subscription_id}`;
                           return (
-                            <Box key={k.id} sx={{ bgcolor: '#050505', p: 2, borderRadius: 2, border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <Box key={k.id} sx={{ bgcolor: 'var(--bg-subtle)', p: 2, borderRadius: 2, border: '1px solid var(--border-subtle)' }}>
                               <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
-                                <Typography sx={{ color: '#c084fc', fontWeight: 600 }}>{moduleName}</Typography>
+                                <Typography sx={{ color: 'var(--accent-2)', fontWeight: 600 }}>{moduleName}</Typography>
                                 <Tooltip title="Revoke this Module">
                                   <IconButton size="small" color="error" onClick={() => handleDeleteKey(k.id)}>
                                     <Trash2 size={16} />
@@ -268,19 +270,19 @@ export const MyServices = observer(() => {
                                 </Tooltip>
                               </Box>
                               <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-                                <Box sx={{ flex: 1, minWidth: 200 }}>
+                                <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 200 } }}>
                                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>Auto-Sync API Key:</Typography>
-                                  <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.04)', p: 1, pl: 1.5, borderRadius: 1, mt: 0.5, border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <Typography variant="body2" sx={{ fontFamily: 'monospace', flex: 1, color: '#10b981' }}>{k.public_id || 'Generating...'}</Typography>
+                                  <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'var(--surface-code)', p: 1, pl: 1.5, borderRadius: 1, mt: 0.5, border: '1px solid var(--border-subtle)', minWidth: 0 }}>
+                                    <Typography variant="body2" sx={{ fontFamily: 'var(--font-mono)', flex: 1, color: 'var(--status-success-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{k.public_id || 'Generating...'}</Typography>
                                     <Tooltip title="Copy API Key">
                                       <IconButton size="small" onClick={() => { navigator.clipboard.writeText(k.public_id); alert('Sync Key Copied!'); }}><Copy size={14} /></IconButton>
                                     </Tooltip>
                                   </Box>
                                 </Box>
-                                <Box sx={{ flex: 1, minWidth: 200 }}>
+                                <Box sx={{ flex: 1, minWidth: { xs: '100%', sm: 200 } }}>
                                   <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>Offline Fallback JWT:</Typography>
-                                  <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'rgba(255,255,255,0.04)', p: 1, pl: 1.5, borderRadius: 1, mt: 0.5, border: '1px solid rgba(255,255,255,0.05)' }}>
-                                    <Typography variant="body2" sx={{ fontFamily: 'monospace', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.7 }}>{k.key}</Typography>
+                                  <Box sx={{ display: 'flex', alignItems: 'center', bgcolor: 'var(--surface-code)', p: 1, pl: 1.5, borderRadius: 1, mt: 0.5, border: '1px solid var(--border-subtle)', minWidth: 0 }}>
+                                    <Typography variant="body2" sx={{ fontFamily: 'var(--font-mono)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'text.secondary' }}>{k.key}</Typography>
                                     <Tooltip title="Copy Fallback JWT">
                                       <IconButton size="small" onClick={() => { navigator.clipboard.writeText(k.key); alert('Fallback JWT Copied!'); }}><Copy size={14} /></IconButton>
                                     </Tooltip>
@@ -304,24 +306,24 @@ export const MyServices = observer(() => {
         open={showSeatUpgradeModal} 
         onClose={() => setShowSeatUpgradeModal(false)}
         PaperProps={{
-          sx: { bgcolor: '#121212', backgroundImage: 'none', border: '1px solid rgba(236,72,153,0.3)', borderRadius: 3 }
+          sx: { borderColor: 'var(--accent-pink)' }
         }}
       >
-        <DialogTitle sx={{ color: '#ec4899', display: 'flex', alignItems: 'center', gap: 1.5, fontFamily: '"Space Grotesk", sans-serif', fontWeight: 700 }}>
+        <DialogTitle sx={{ color: 'var(--accent-pink)', display: 'flex', alignItems: 'center', gap: 1.5, fontFamily: 'var(--font-display)', fontWeight: 700 }}>
           <Key size={24} /> SEAT LIMIT REACHED
         </DialogTitle>
         <DialogContent>
           <Typography sx={{ color: 'text.secondary', mb: 3 }}>
             Your neural workspace has reached the maximum number of API Keys allowed by your current subscription tier.
           </Typography>
-          <Box sx={{ bgcolor: 'rgba(236,72,153,0.05)', border: '1px solid rgba(236,72,153,0.2)', p: 3, borderRadius: 2, position: 'relative', overflow: 'hidden' }}>
-            <Box sx={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, bgcolor: '#ec4899' }} />
-            <Typography variant="subtitle1" sx={{ color: 'white', fontWeight: 600, mb: 1 }}>
+          <Box sx={{ bgcolor: 'var(--accent-bg-subtle)', border: '1px solid var(--border-subtle)', p: 3, borderRadius: 2, position: 'relative', overflow: 'hidden' }}>
+            <Box sx={{ position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, bgcolor: 'var(--accent-pink)' }} />
+            <Typography variant="subtitle1" sx={{ color: 'text.primary', fontWeight: 600, mb: 1 }}>
               Require Additional Licensing?
             </Typography>
-            <Typography variant="body2" sx={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.6 }}>
-              You can seamlessly extend your license by purchasing an additional <Typography component="span" sx={{ color: '#ec4899', fontWeight: 'bold' }}>API Key Seat</Typography>.
-              Extra seats are priced at 50% of your plan's rate. For monthly and yearly subscriptions, the cost is <Typography component="span" sx={{ color: '#ec4899', fontWeight: 'bold' }}>fairly prorated</Typography> based on the exact days remaining in your current billing cycle.
+            <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.6 }}>
+              You can seamlessly extend your license by purchasing an additional <Typography component="span" sx={{ color: 'var(--accent-pink)', fontWeight: 'bold' }}>API Key Seat</Typography>.
+              Extra seats are priced at 50% of your plan's rate. For monthly and yearly subscriptions, the cost is <Typography component="span" sx={{ color: 'var(--accent-pink)', fontWeight: 'bold' }}>fairly prorated</Typography> based on the exact days remaining in your current billing cycle.
             </Typography>
           </Box>
         </DialogContent>
@@ -334,8 +336,10 @@ export const MyServices = observer(() => {
             disabled={isPurchasingSeat}
             variant="contained"
             sx={{ 
-              background: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
-              '&:hover': { background: 'linear-gradient(135deg, #d946ef, #7c3aed)' }
+              background: 'var(--btn-primary-bg)',
+              color: 'var(--btn-primary-text)',
+              boxShadow: 'var(--btn-primary-shadow)',
+              '&:hover': { boxShadow: 'var(--btn-primary-shadow-hover)' }
             }}
           >
             {isPurchasingSeat ? 'INITIALIZING UPLINK...' : 'PURCHASE EXTRA SEAT'}

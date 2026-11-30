@@ -1,7 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
+import { Alert, Button, Checkbox, GlassCard, Input, Select, Stack, Textarea } from '../../components/ui';
 
 const PILOT_PERKS = [
   {
@@ -46,6 +48,21 @@ const PILOT_PERKS = [
   }
 ];
 
+const CATEGORY_OPTIONS = [
+  { value: 'Sportswear', label: 'Sportswear & Team Apparel' },
+  { value: 'Jewelry', label: 'Jewelry & Gemstone Rings' },
+  { value: 'Eyewear', label: 'Eyewear & Sunglasses' },
+  { value: 'Packaging', label: 'Packaging & Custom Boxes' },
+  { value: 'Furniture', label: 'Furniture & Home Decor' }
+];
+
+const TRAFFIC_OPTIONS = [
+  { value: 'Under 10k', label: 'Under 10,000 visitors/mo' },
+  { value: '10k-50k', label: '10,000 - 50,000 visitors/mo' },
+  { value: '50k-200k', label: '50,000 - 200,000 visitors/mo' },
+  { value: '200k+', label: '200,000+ visitors/mo' }
+];
+
 export const PilotProgram: React.FC = () => {
   const [formData, setFormData] = useState({
     storeName: '',
@@ -58,8 +75,6 @@ export const PilotProgram: React.FC = () => {
   const [consent, setConsent] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
@@ -69,7 +84,7 @@ export const PilotProgram: React.FC = () => {
         body: JSON.stringify(formData)
       });
       setSubmitted(true);
-    } catch (err) {
+    } catch {
       setSubmitted(true);
     }
   };
@@ -81,117 +96,125 @@ export const PilotProgram: React.FC = () => {
         <meta name="description" content="Apply for the VictorShell Design Partner Pilot Program. Receive a free 1-month commercial license for the full VictorShell 3D Configurator suite for your Shopify or WooCommerce store." />
       </Helmet>
 
-      {/* Header Navigation Link */}
-      <div className="landing-header" style={{ position: 'sticky', top: 0, zIndex: 100, background: 'rgba(13, 17, 23, 0.9)', backdropFilter: 'blur(12px)', borderBottom: '1px solid var(--border-subtle)', padding: '16px 32px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Link to="/" style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ color: 'var(--brand-primary, #6366f1)' }}>VictorShell</span> 3D
-        </Link>
-        <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
-          <Link to="/why-victorshell" style={{ color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none', fontSize: '0.9rem' }}>Why VictorShell</Link>
-          <Link to="/partners" style={{ color: 'var(--text-secondary, #94a3b8)', textDecoration: 'none', fontSize: '0.9rem' }}>Partners</Link>
-          <Link to="/pilot" style={{ color: '#fff', fontWeight: 600, textDecoration: 'none', fontSize: '0.9rem' }}>Pilot Program</Link>
-          <Link to="/login" className="btn-primary" style={{ padding: '8px 16px', borderRadius: '8px', background: '#6366f1', color: '#fff', textDecoration: 'none', fontSize: '0.9rem', fontWeight: 600 }}>Client Portal</Link>
-        </div>
-      </div>
+      <Navbar />
 
       {/* Hero Section */}
-      <section style={{ padding: '80px 24px 60px', textAlign: 'center', maxWidth: '1000px', margin: '0 auto' }}>
-        <div style={{ display: 'inline-block', padding: '6px 16px', borderRadius: '20px', background: 'rgba(0, 242, 254, 0.12)', border: '1px solid rgba(0, 242, 254, 0.3)', color: '#00f2fe', fontSize: '0.85rem', fontWeight: 600, marginBottom: '24px' }}>
-          COMMERCIAL LICENSE PROGRAM — 1 MONTH FREE FOR ALL
+      <section className="vs-hero-banner" style={{ borderBottom: 'none', paddingBottom: '3.5rem' }}>
+        <div style={{ marginBottom: '1.5rem' }}>
+          <span className="vs-badge vs-badge--cyan">
+            COMMERCIAL LICENSE PROGRAM — 1 MONTH FREE FOR ALL
+          </span>
         </div>
-        <h1 style={{ fontSize: '3rem', fontWeight: 800, color: '#fff', lineHeight: 1.2, marginBottom: '20px' }}>
-          Supercharge Your Storefront with <span style={{ background: 'linear-gradient(135deg, #00f2fe, #4facfe)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>3D & AR</span> — 100% Free
+        <h1>
+          Supercharge Your Storefront with{' '}
+          <span style={{ background: 'linear-gradient(135deg, var(--accent-cyan), var(--accent-blue))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+            3D &amp; AR
+          </span>{' '}
+          — 100% Free
         </h1>
-        <p style={{ fontSize: '1.2rem', color: '#94a3b8', maxWidth: '750px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-          Open to <strong style={{ color: '#00f2fe' }}>all e-commerce brands</strong>. Receive a <strong style={{ color: '#00f2fe' }}>free 1-month commercial license</strong> for the full VictorShell 3D suite — including white-glove setup, a Pioneer Partner badge, co-branded case study PR, and a 20–30% lifetime renewal discount — in exchange for honest feedback and a store testimonial.
+        <p className="vs-hero-lead" style={{ maxWidth: '750px', marginBottom: 0 }}>
+          Open to <strong style={{ color: 'var(--accent-cyan)' }}>all e-commerce brands</strong>. Receive a <strong style={{ color: 'var(--accent-cyan)' }}>free 1-month commercial license</strong> for the full VictorShell 3D suite — including white-glove setup, a Pioneer Partner badge, co-branded case study PR, and a 20–30% lifetime renewal discount — in exchange for honest feedback and a store testimonial.
         </p>
       </section>
 
       {/* Perks Grid */}
-      <section style={{ maxWidth: '1100px', margin: '0 auto 80px', padding: '0 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '24px' }}>
+      <section className="vs-section" style={{ paddingTop: '1rem' }}>
+        <div className="vs-grid">
           {PILOT_PERKS.map((p, idx) => (
-            <div key={idx} style={{ background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(0, 242, 254, 0.15)', borderRadius: '16px', padding: '32px 24px', textAlign: 'left' }}>
-              <div style={{ fontSize: '2.5rem', marginBottom: '16px' }}>{p.icon}</div>
-              <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: '#fff', marginBottom: '12px' }}>{p.title}</h3>
-              <p style={{ color: '#94a3b8', fontSize: '0.95rem', lineHeight: 1.6, margin: 0 }}>{p.description}</p>
-            </div>
+            <GlassCard key={idx}>
+              <div className="vs-card-icon">{p.icon}</div>
+              <h3 className="vs-card-title" style={{ fontSize: '1.2rem' }}>{p.title}</h3>
+              <p className="vs-card-body">{p.description}</p>
+            </GlassCard>
           ))}
         </div>
       </section>
 
       {/* Application Form Section */}
-      <section style={{ maxWidth: '700px', margin: '0 auto 100px', padding: '0 24px' }}>
-        <div style={{ background: 'rgba(15, 23, 42, 0.8)', border: '1px solid rgba(0, 242, 254, 0.25)', borderRadius: '24px', padding: '40px 32px', backdropFilter: 'blur(16px)' }}>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 700, color: '#fff', marginBottom: '8px', textAlign: 'center' }}>
+      <section className="vs-section" style={{ maxWidth: '720px', paddingTop: '1rem', paddingBottom: '6rem' }}>
+        <GlassCard featured>
+          <h2 style={{ fontSize: 'clamp(1.4rem, 3vw, 1.75rem)', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem', textAlign: 'center', fontFamily: 'var(--font-display)' }}>
             Apply for Your Free 1-Month Commercial License
           </h2>
-          <p style={{ color: '#94a3b8', fontSize: '0.95rem', textAlign: 'center', marginBottom: '32px' }}>
-            Open to <strong style={{ color: '#00f2fe' }}>all e-commerce brands</strong> selling physical products. Applications are reviewed within 24 hours.
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', textAlign: 'center', marginBottom: '2rem' }}>
+            Open to <strong style={{ color: 'var(--accent-cyan)' }}>all e-commerce brands</strong> selling physical products. Applications are reviewed within 24 hours.
           </p>
 
           {submitted ? (
-            <div style={{ padding: '32px', background: 'rgba(0, 242, 254, 0.1)', border: '1px solid rgba(0, 242, 254, 0.3)', borderRadius: '16px', textAlign: 'center' }}>
-              <span style={{ fontSize: '3rem' }}>🛍️</span>
-              <h3 style={{ color: '#00f2fe', fontSize: '1.4rem', marginTop: '16px' }}>Application Received!</h3>
-              <p style={{ color: '#94a3b8', marginTop: '8px' }}>Thank you for applying. Our technical team will review your store and issue your 1-month commercial license within 24 hours.</p>
-            </div>
+            <Alert variant="success">
+              <div style={{ textAlign: 'center', padding: '1rem' }}>
+                <span style={{ fontSize: '2.5rem', display: 'block', marginBottom: '0.75rem' }}>🛍️</span>
+                <h3 style={{ color: 'var(--accent-cyan)', fontSize: '1.35rem', marginBottom: '0.5rem' }}>Application Received!</h3>
+                <p style={{ color: 'var(--text-secondary)', margin: 0 }}>Thank you for applying. Our technical team will review your store and issue your 1-month commercial license within 24 hours.</p>
+              </div>
+            </Alert>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>Store or Brand Name *</label>
-                <input required type="text" value={formData.storeName} onChange={e => setFormData({ ...formData, storeName: e.target.value })} placeholder="Aura Athleticwear" style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>Work Email *</label>
-                <input required type="email" value={formData.email} onChange={e => setFormData({ ...formData, email: e.target.value })} placeholder="founder@auraapparel.com" style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>Store URL *</label>
-                <input required type="url" value={formData.storeUrl} onChange={e => setFormData({ ...formData, storeUrl: e.target.value })} placeholder="https://aurastore.com" style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }} />
-              </div>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>Product Category</label>
-                <select value={formData.productCategory} onChange={e => setFormData({ ...formData, productCategory: e.target.value })} style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }}>
-                  <option value="Sportswear">Sportswear & Team Apparel</option>
-                  <option value="Jewelry">Jewelry & Gemstone Rings</option>
-                  <option value="Eyewear">Eyewear & Sunglasses</option>
-                  <option value="Packaging">Packaging & Custom Boxes</option>
-                  <option value="Furniture">Furniture & Home Decor</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>Estimated Monthly Visitors</label>
-                <select value={formData.monthlyTraffic} onChange={e => setFormData({ ...formData, monthlyTraffic: e.target.value })} style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem' }}>
-                  <option value="Under 10k">Under 10,000 visitors/mo</option>
-                  <option value="10k-50k">10,000 - 50,000 visitors/mo</option>
-                  <option value="50k-200k">50,000 - 200,000 visitors/mo</option>
-                  <option value="200k+">200,000+ visitors/mo</option>
-                </select>
-              </div>
-              <div>
-                <label style={{ display: 'block', color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 600, marginBottom: '8px' }}>What 3D / AR feature do you need most?</label>
-                <textarea rows={3} value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} placeholder="Tell us about the 3D models or customizer features you want on your product pages..." style={{ width: '100%', padding: '12px 16px', background: '#090d16', border: '1px solid rgba(255, 255, 255, 0.12)', borderRadius: '8px', color: '#fff', fontSize: '0.95rem', resize: 'vertical' }} />
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
-                <input 
-                  type="checkbox" 
-                  id="gdpr_consent" 
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
+            <form onSubmit={handleSubmit}>
+              <Stack gap="md">
+                <Input
+                  label="Store or Brand Name *"
                   required
-                  style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+                  type="text"
+                  value={formData.storeName}
+                  onChange={e => setFormData({ ...formData, storeName: e.target.value })}
+                  placeholder="Aura Athleticwear"
                 />
-                <label htmlFor="gdpr_consent" style={{ fontSize: '0.85rem', color: '#94a3b8', lineHeight: 1.4 }}>
-                  I agree to the <Link to="/privacy" style={{ color: '#00f2fe', textDecoration: 'none' }}>Privacy Policy</Link> and consent to the processing of my personal data in accordance with the GDPR requirements.
-                </label>
-              </div>
-              <button type="submit" style={{ padding: '14px 24px', background: 'linear-gradient(135deg, #00f2fe, #4facfe)', border: 'none', borderRadius: '10px', color: '#070814', fontSize: '1rem', fontWeight: 800, cursor: 'pointer', marginTop: '8px' }}>
-                Apply for Free Pilot Access
-              </button>
+                <Input
+                  label="Work Email *"
+                  required
+                  type="email"
+                  value={formData.email}
+                  onChange={e => setFormData({ ...formData, email: e.target.value })}
+                  placeholder="founder@auraapparel.com"
+                />
+                <Input
+                  label="Store URL *"
+                  required
+                  type="url"
+                  value={formData.storeUrl}
+                  onChange={e => setFormData({ ...formData, storeUrl: e.target.value })}
+                  placeholder="https://aurastore.com"
+                />
+                <Select
+                  label="Product Category"
+                  options={CATEGORY_OPTIONS}
+                  value={formData.productCategory}
+                  onChange={e => setFormData({ ...formData, productCategory: e.target.value })}
+                />
+                <Select
+                  label="Estimated Monthly Visitors"
+                  options={TRAFFIC_OPTIONS}
+                  value={formData.monthlyTraffic}
+                  onChange={e => setFormData({ ...formData, monthlyTraffic: e.target.value })}
+                />
+                <Textarea
+                  label="What 3D / AR feature do you need most?"
+                  rows={3}
+                  value={formData.notes}
+                  onChange={e => setFormData({ ...formData, notes: e.target.value })}
+                  placeholder="Tell us about the 3D models or customizer features you want on your product pages..."
+                />
+                <Checkbox
+                  checked={consent}
+                  onChange={setConsent}
+                  required
+                  label={
+                    <>
+                      I agree to the{' '}
+                      <Link to="/privacy" style={{ color: 'var(--accent-cyan)', textDecoration: 'none', fontWeight: 600 }}>
+                        Privacy Policy
+                      </Link>{' '}
+                      and consent to the processing of my personal data in accordance with the GDPR requirements.
+                    </>
+                  }
+                />
+                <Button type="submit" variant="primary" size="lg" fullWidth>
+                  Apply for Free Pilot Access
+                </Button>
+              </Stack>
             </form>
           )}
-        </div>
+        </GlassCard>
       </section>
 
       <Footer />

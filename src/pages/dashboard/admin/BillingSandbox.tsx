@@ -2,10 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { Box, Typography, Card, CardContent, Grid, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Chip } from '@mui/material';
 import { adminApi, userApi } from '../../../api/services';
-import { userStore } from '../../../store/UserStore';
+import { userStore, type Service as UserService, type Subscription } from '../../../store/UserStore';
+import type { Plan, Service as AdminService } from '../../../store/AdminStore';
+import { getErrorMessage } from '../../../utils/errors';
 
 export const BillingSandbox = observer(() => {
-  const [plans, setPlans] = useState<any[]>([]);
+  const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -22,11 +24,11 @@ export const BillingSandbox = observer(() => {
     }
   };
 
-  const handleSimulatePurchase = async (planId: number) => {
+  const handleSimulatePurchase = async (planId: string | number) => {
     setLoading(true);
     try {
       // Create order
-      const { data } = await userApi.createSubscriptionOrder(planId, 'monthly');
+      const { data } = await userApi.createSubscriptionOrder(Number(planId), 'monthly');
       
       // Simulate Razorpay success (bypassing actual Razorpay UI for sandbox testing)
       if (!data.free) {
@@ -41,21 +43,21 @@ export const BillingSandbox = observer(() => {
       
       alert('Simulated purchase successful!');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to simulate purchase');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to simulate purchase'));
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSimulateTrial = async (planId: number) => {
+  const handleSimulateTrial = async (planId: string | number) => {
     setLoading(true);
     try {
-      await userApi.activateTrial(planId);
+      await userApi.activateTrial(Number(planId));
       alert('Simulated trial activation successful!');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to simulate trial');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to simulate trial'));
     } finally {
       setLoading(false);
     }
@@ -67,8 +69,8 @@ export const BillingSandbox = observer(() => {
       await userApi.cancelSubscription(subId);
       alert('Subscription cancelled.');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to cancel subscription');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to cancel subscription'));
     } finally {
       setLoading(false);
     }
@@ -80,8 +82,8 @@ export const BillingSandbox = observer(() => {
       await userApi.requestRefund(subId);
       alert('Refund requested.');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to request refund');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to request refund'));
     } finally {
       setLoading(false);
     }
@@ -93,8 +95,8 @@ export const BillingSandbox = observer(() => {
       await adminApi.approveRefund(subId);
       alert('Refund approved. Subscription is now refunded and services revoked (unless overlapping).');
       userStore.fetchMyData(true);
-    } catch (err: any) {
-      alert(err.response?.data?.message || 'Failed to approve refund');
+    } catch (err: unknown) {
+      alert(getErrorMessage(err, 'Failed to approve refund'));
     } finally {
       setLoading(false);
     }
@@ -115,12 +117,12 @@ export const BillingSandbox = observer(() => {
               </Typography>
               
               {plans.map(plan => (
-                <Box key={plan.id} sx={{ mb: 2, p: 2, border: '1px solid rgba(255,255,255,0.1)', borderRadius: 2 }}>
+                <Box key={plan.id} sx={{ mb: 2, p: 2, bgcolor: 'var(--bg-subtle)', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                   <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>{plan.name}</Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-                    Provides: {plan.services?.map((s: any) => s.name).join(', ') || 'None'}
+                  <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1.5 }}>
+                    Provides: {plan.services?.map((s: AdminService) => s.name).join(', ') || 'None'}
                   </Typography>
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                     <Button 
                       variant="contained" 
                       size="small" 
@@ -152,7 +154,7 @@ export const BillingSandbox = observer(() => {
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>Active Subscriptions & Overlaps</Typography>
               
-              <TableContainer component={Paper} sx={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
                 <Table size="small">
                   <TableHead>
                       <TableRow>
@@ -168,7 +170,7 @@ export const BillingSandbox = observer(() => {
                         <TableCell colSpan={4} align="center" sx={{ color: 'text.secondary' }}>No active subscriptions.</TableCell>
                       </TableRow>
                     )}
-                    {userStore.subscriptions.map((sub: any) => (
+                    {userStore.subscriptions.map((sub: Subscription) => (
                       <TableRow key={sub.id}>
                         <TableCell>
                           {sub.plan?.name || 'Unknown Plan'}<br/>
@@ -231,7 +233,7 @@ export const BillingSandbox = observer(() => {
                 {userStore.services.length === 0 && (
                   <Typography variant="body2" sx={{ color: 'text.secondary' }}>No active licensed services.</Typography>
                 )}
-                {userStore.services.map((s: any) => (
+                {userStore.services.map((s: UserService) => (
                   <Chip key={s.id} label={s.name} color="primary" variant="outlined" />
                 ))}
               </Box>

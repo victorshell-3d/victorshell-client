@@ -2,7 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useEffect } from 'react';
 import { authStore } from '../../store/auth/AuthStore';
 import { userStore } from '../../store/UserStore';
-import { Activity, Users, CreditCard, DollarSign, Package, Key, Code, Download, FileText, BarChart2, Shield, Zap } from 'lucide-react';
+import { Activity, Users, CreditCard, DollarSign, Package, Key, Code, FileText, Shield, Zap } from 'lucide-react';
 import { Box, Typography, Grid, Card, CardContent, Button, LinearProgress, Chip, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 
@@ -19,10 +19,10 @@ export const Overview = observer(() => {
   if (isSuperAdmin) {
     // Super Admin Dashboard (Mock Data for presentation)
     const stats = [
-      { title: 'Total Revenue', value: '$45,231.89', change: '+20.1%', icon: DollarSign, color: '#ec4899' },
-      { title: 'Active Subscriptions', value: '2,350', change: '+180', icon: Users, color: '#8b5cf6' },
-      { title: 'Sales', value: '+12,234', change: '+19%', icon: CreditCard, color: '#3b82f6' },
-      { title: 'Active Now', value: '573', change: '+201', icon: Activity, color: '#10b981' },
+      { title: 'Total Revenue', value: '$45,231.89', change: '+20.1%', icon: DollarSign, color: 'var(--accent-pink)' },
+      { title: 'Active Subscriptions', value: '2,350', change: '+180', icon: Users, color: 'var(--accent-purple)' },
+      { title: 'Sales', value: '+12,234', change: '+19%', icon: CreditCard, color: 'var(--accent-blue)' },
+      { title: 'Active Now', value: '573', change: '+201', icon: Activity, color: 'var(--status-success-text)' },
     ];
 
     return (
@@ -52,8 +52,8 @@ export const Overview = observer(() => {
                     <Typography variant="h4" sx={{ fontWeight: 700, mb: 1 }}>
                       {stat.value}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: stat.change.startsWith('+') ? '#10b981' : '#ef4444', fontWeight: 500 }}>
-                      {stat.change} <span style={{ color: '#a0a0a0', fontWeight: 400 }}>from last month</span>
+                    <Typography variant="body2" sx={{ color: stat.change.startsWith('+') ? 'var(--status-success-text)' : 'var(--status-error-text)', fontWeight: 500 }}>
+                      {stat.change} <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>from last month</span>
                     </Typography>
                   </CardContent>
                 </Card>
@@ -80,7 +80,7 @@ export const Overview = observer(() => {
                         borderRadius: '4px 4px 0 0',
                         opacity: 0.8,
                         transition: 'all 0.3s',
-                        '&:hover': { opacity: 1, filter: 'drop-shadow(0 0 8px rgba(236,72,153,0.5))' }
+                        '&:hover': { opacity: 1, filter: 'drop-shadow(0 0 8px var(--accent-glow))' }
                       }} 
                     />
                   ))}
@@ -130,18 +130,6 @@ export const Overview = observer(() => {
   // Calculate percentage used safely
   const seatUsagePercent = totalSeats > 0 ? Math.min(100, Math.round((keysUsed / totalSeats) * 100)) : 0;
 
-  // Mock telemetry data
-  const mockTelemetry = [
-    { day: 'Mon', requests: 420 },
-    { day: 'Tue', requests: 580 },
-    { day: 'Wed', requests: 390 },
-    { day: 'Thu', requests: 750 },
-    { day: 'Fri', requests: 820 },
-    { day: 'Sat', requests: 210 },
-    { day: 'Sun', requests: 310 },
-  ];
-  const maxReqs = Math.max(...mockTelemetry.map(d => d.requests));
-
   return (
     <Box sx={{ pb: 4 }}>
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 2 }}>
@@ -162,11 +150,11 @@ export const Overview = observer(() => {
       {/* Top Metrics Row */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6}>
-          <Card elevation={0} sx={{ height: '100%', bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <Card elevation={0} sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                 <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 600 }}>Domain Licenses Used</Typography>
-                <Key size={20} color="#8b5cf6" />
+                <Key size={20} color="var(--accent-purple)" />
               </Box>
               <Typography variant="h3" sx={{ fontWeight: 700, mb: 2 }}>
                 {isLoading ? '-' : `${keysUsed} / ${totalSeats > 0 ? totalSeats : '∞'}`}
@@ -189,11 +177,11 @@ export const Overview = observer(() => {
           </Card>
         </Grid>
         <Grid item xs={12} sm={6}>
-          <Card elevation={0} sx={{ height: '100%', bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <Card elevation={0} sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
                 <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 600 }}>Active Capabilities</Typography>
-                <Package size={20} color="#ec4899" />
+                <Package size={20} color="var(--accent-pink)" />
               </Box>
               <Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>{isLoading ? '-' : services.length}</Typography>
               <Typography variant="body2" color="text.secondary">Global unlocked modules</Typography>
@@ -205,17 +193,17 @@ export const Overview = observer(() => {
       <Grid container spacing={3}>
         {/* SDK Injection */}
         <Grid item xs={12} md={8}>
-          <Card elevation={0} sx={{ height: '100%', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <Card elevation={0} sx={{ height: '100%' }}>
               <CardContent sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
-                  <Code size={20} color="#ec4899" />
+                  <Code size={20} color="var(--accent-pink)" />
                   <Typography variant="h6" sx={{ fontWeight: 700 }}>SDK Injection</Typography>
                 </Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Drop your Sync Key and Fallback JWT into the <code style={{ color: '#ec4899' }}>trikomi_config</code> global window property before importing the SDK.
+                  Drop your Sync Key and Fallback JWT into the <code style={{ color: 'var(--accent-pink)' }}>trikomi_config</code> global window property before importing the SDK.
                 </Typography>
-                <Box sx={{ bgcolor: '#050505', p: 1.5, borderRadius: 1, border: '1px solid rgba(255,255,255,0.1)', overflowX: 'auto' }}>
-                  <pre style={{ margin: 0, color: '#a0a0a0', fontSize: '0.75rem', fontFamily: '"Space Mono", monospace' }}>
+                <Box sx={{ bgcolor: 'var(--surface-code)', p: 1.5, borderRadius: 2, border: '1px solid var(--border-subtle)', overflowX: 'auto' }}>
+                  <pre style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.75rem', fontFamily: 'var(--font-mono)' }}>
 {`<!-- Vanilla HTML / Self-Hosted Embed -->
 <script>
   window.trikomi_config = {
@@ -234,32 +222,56 @@ export const Overview = observer(() => {
 
         {/* Quick Links */}
         <Grid item xs={12} md={4}>
-          <Card elevation={0} sx={{ height: '100%', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <Card elevation={0} sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ mb: 3, fontWeight: 700 }}>Quick Links</Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <Button 
-                  variant="contained" 
-                  fullWidth 
-                  sx={{ justifyContent: 'flex-start', p: 1.5, bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  fullWidth
+                  sx={{
+                    justifyContent: 'flex-start',
+                    p: 1.5,
+                    borderColor: 'divider',
+                    bgcolor: 'var(--bg-subtle)',
+                    color: 'text.primary',
+                    '&:hover': { bgcolor: 'var(--surface-hover)', borderColor: 'primary.main' },
+                  }}
                   onClick={() => navigate('/dashboard/subscriptions')}
                   startIcon={<DollarSign size={18} />}
                 >
                   Download Invoices
                 </Button>
-                <Button 
-                  variant="contained" 
-                  fullWidth 
-                  sx={{ justifyContent: 'flex-start', p: 1.5, bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  fullWidth
+                  sx={{
+                    justifyContent: 'flex-start',
+                    p: 1.5,
+                    borderColor: 'divider',
+                    bgcolor: 'var(--bg-subtle)',
+                    color: 'text.primary',
+                    '&:hover': { bgcolor: 'var(--surface-hover)', borderColor: 'primary.main' },
+                  }}
                   onClick={() => window.open('/docs', '_blank')}
                   startIcon={<FileText size={18} />}
                 >
                   Integration Docs
                 </Button>
-                <Button 
-                  variant="contained" 
-                  fullWidth 
-                  sx={{ justifyContent: 'flex-start', p: 1.5, bgcolor: 'rgba(255,255,255,0.05)', '&:hover': { bgcolor: 'rgba(255,255,255,0.1)' } }}
+                <Button
+                  variant="outlined"
+                  color="inherit"
+                  fullWidth
+                  sx={{
+                    justifyContent: 'flex-start',
+                    p: 1.5,
+                    borderColor: 'divider',
+                    bgcolor: 'var(--bg-subtle)',
+                    color: 'text.primary',
+                    '&:hover': { bgcolor: 'var(--surface-hover)', borderColor: 'primary.main' },
+                  }}
                   onClick={() => navigate('/#pricing')}
                   startIcon={<Zap size={18} />}
                 >
@@ -276,10 +288,10 @@ export const Overview = observer(() => {
         <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
           Recent API Keys
         </Typography>
-        <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid rgba(255,255,255,0.05)' }}>
+        <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: 3 }}>
           <Table sx={{ minWidth: 650 }}>
             <TableHead>
-              <TableRow sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
+              <TableRow sx={{ bgcolor: 'var(--bg-subtle)' }}>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Key Token</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Linked Domains</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>Status</TableCell>
