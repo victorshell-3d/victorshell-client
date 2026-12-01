@@ -1,17 +1,16 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { authStore } from '../../store/auth/AuthStore';
-import { appStore } from '../../store/AppStore';
+import { appStore, type PlanServiceItem } from '../../store/AppStore';
 import { observer } from 'mobx-react-lite';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Hero } from '../../components/Hero';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
-import { Menu, X } from 'lucide-react';
 
 export const LandingPage = observer(() => {
   const navigate = useNavigate();
-  const [theme, setTheme] = useState('dark');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const location = useLocation();
   const [modalOpen, setModalOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', company: '', message: '', platform: '' });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
@@ -34,7 +33,7 @@ export const LandingPage = observer(() => {
       } else {
         setStatus('error');
       }
-    } catch (err) {
+    } catch {
       setStatus('error');
     }
   };
@@ -45,47 +44,16 @@ export const LandingPage = observer(() => {
     appStore.fetchPublicData();
   }, []);
 
-
-
-  // Sync theme with document class/attribute
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  }, []);
-
-
-
-  // Header scroll shadow behavior from backup
-  useEffect(() => {
-    const header = document.querySelector('.navbar');
-    if (!header) return;
-
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        header.classList.add('scrolled');
-      } else {
-        header.classList.remove('scrolled');
+    if (location.hash) {
+      const targetElement = document.querySelector(location.hash);
+      if (targetElement) {
+        targetElement.scrollIntoView({ behavior: 'smooth' });
       }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    setTheme(nextTheme);
-  };
+    }
+  }, [location.hash]);
 
   useEffect(() => {
-
-
-    // Parallax background glows (static to prevent DOM compositing lag under WebGL on 5K displays)
-    const glow1 = document.querySelector('.bg-glow');
-    const glow2 = document.querySelector('.bg-glow-2');
-
     // Animate bars in the hero card on load
     const bars = document.querySelectorAll('.bar');
     bars.forEach((bar, index) => {
@@ -173,18 +141,6 @@ export const LandingPage = observer(() => {
       if (statsObserver) statsObserver.disconnect();
     };
   }, []);
-
-  const handleSmoothScroll = (e, targetId) => {
-    e.preventDefault();
-    if (targetId === '#') return;
-    const targetElement = document.querySelector(targetId);
-    if (targetElement) {
-      targetElement.scrollIntoView({
-        behavior: 'smooth'
-      });
-    }
-    setMobileMenuOpen(false);
-  };
 
   const handleCarouselScroll = (direction) => {
     if (pricingCarouselRef.current) {
@@ -295,122 +251,14 @@ export const LandingPage = observer(() => {
 
       <div className="bg-glow"></div>
       <div className="bg-glow-2"></div>
-      <style>{`
-        @keyframes infinite-slide {
-          0% { transform: translateX(-150%); }
-          100% { transform: translateX(250%); }
-        }
-        @keyframes marquee-scroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-100%); }
-        }
-        .maintenance-banner {
-          background: #ffaa00;
-          color: #000;
-          padding: 6px 0;
-          overflow: hidden;
-          white-space: nowrap;
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100%;
-          z-index: 1001;
-          font-family: 'Space Mono', monospace;
-          font-size: 0.8rem;
-          font-weight: 700;
-          letter-spacing: 1px;
-        }
-        .marquee-content {
-          display: inline-block;
-          padding-left: 100%;
-          animation: marquee-scroll 20s linear infinite;
-        }
-        .navbar {
-          margin-top: 30px;
-        }
-      `}</style>
 
       <div className="maintenance-banner">
-        <div className="marquee-content">
-          🚀 VICTOR-SHELL 3D COMMERCE IS NOW LIVE — 1 MONTH FREE ACCESS FOR ALL STOREFRONTS &nbsp;•&nbsp; AGENCIES & DEVELOPERS: JOIN OUR CERTIFIED PARTNER NETWORK &nbsp;•&nbsp; EARLY ACCESS: SUPPORT@VICTORSHELL.COM 🚀
+        <div className="maintenance-banner__track">
+          🚀 VICTOR-SHELL 3D COMMERCE IS NOW LIVE — 1 MONTH FREE ACCESS FOR ALL STOREFRONTS &nbsp;•&nbsp; AGENCIES &amp; DEVELOPERS: JOIN OUR CERTIFIED PARTNER NETWORK &nbsp;•&nbsp; EARLY ACCESS: SUPPORT@VICTORSHELL.COM 🚀
         </div>
       </div>
 
-      <header className="navbar">
-        <div className="logo" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <img src="/assets/logo.png" alt="VictorShell Logo" style={{ height: '40px', display: 'block' }} />
-          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: '1.0', textAlign: 'left', width: 'fit-content' }}>
-            <span style={{ fontWeight: 800, color: 'var(--text-main)', letterSpacing: '0.04em', fontFamily: "'Space Grotesk', sans-serif" }}>VICTORSHELL</span>
-            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', fontSize: '0.45rem', fontWeight: 600, color: 'var(--text-muted)', fontFamily: "'Space Mono', monospace", marginTop: '2px' }}>
-              {"WE MAKE U STAND ABOVE ALL".split("").map((char, i) => (
-                <span key={i} style={{ display: 'inline-block' }}>{char === " " ? "\u00A0" : char}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-        <nav className="nav-links">
-          <a href="#work" onClick={(e) => handleSmoothScroll(e, '#work')}>Work</a>
-          <a href="http://victorshell-3d.github.io/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" style={{ position: 'relative', display: 'inline-block' }}>
-            <span className="gradient-text" style={{ fontWeight: 800 }}>Demos</span>
-            <span style={{ position: 'absolute', bottom: '-4px', left: 0, height: '2px', width: '100%', overflow: 'hidden', background: 'rgba(0,242,254,0.2)', borderRadius: '2px' }}>
-              <span style={{ display: 'block', width: '40%', height: '100%', background: '#00f2fe', boxShadow: '0 0 5px #00f2fe', animation: 'infinite-slide 1.5s infinite linear', borderRadius: '2px' }}></span>
-            </span>
-          </a>
-          <a href="#pricing" onClick={(e) => handleSmoothScroll(e, '#pricing')}>Pricing</a>
-          <Link to="/partners" style={{ color: '#818cf8', fontWeight: 700 }}>Partners</Link>
-          <Link to="/pilot" style={{ color: '#00f2fe', fontWeight: 700 }}>Pilot Program</Link>
-          <Link to="/about-us">About</Link>
-          <Link to="/why-victorshell" style={{ color: '#ec4899', fontWeight: 700 }}>Why Us</Link>
-        </nav>
-        <div className="nav-actions">
-          <button className="theme-toggle" aria-label="Toggle Dark/Light Mode" onClick={toggleTheme}>
-            {theme === 'light' ? '🌙' : '☀️'}
-          </button>
-          <button className="cta-button primary desktop-cta" onClick={() => setModalOpen(true)}>Get Started</button>
-          <button className="hamburger" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} style={{ background: 'none', border: 'none', color: 'var(--text-main)', cursor: 'pointer', alignItems: 'center', justifyContent: 'center' }}>
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </header>
-
-      <div className={`mobile-menu ${mobileMenuOpen ? 'active' : ''}`}>
-        <nav className="mobile-nav-links">
-          <a href="#work" onClick={(e) => handleSmoothScroll(e, '#work')}>Work</a>
-          <a href="http://victorshell-3d.github.io/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" style={{ position: 'relative', display: 'inline-block' }}>
-            <span className="gradient-text" style={{ fontWeight: 800 }}>Demos</span>
-            <span style={{ position: 'absolute', bottom: '-4px', left: 0, height: '2px', width: '100%', overflow: 'hidden', background: 'rgba(0,242,254,0.2)', borderRadius: '2px' }}>
-              <span style={{ display: 'block', width: '40%', height: '100%', background: '#00f2fe', boxShadow: '0 0 5px #00f2fe', animation: 'infinite-slide 1.5s infinite linear', borderRadius: '2px' }}></span>
-            </span>
-          </a>
-          <a href="#pricing" onClick={(e) => handleSmoothScroll(e, '#pricing')}>Pricing</a>
-          <Link to="/about-us" onClick={() => setMobileMenuOpen(false)}>About</Link>
-          <Link to="/why-victorshell" onClick={() => setMobileMenuOpen(false)} style={{ color: '#ec4899', fontWeight: 700 }}>Why Us</Link>
-          {authStore.isAuthenticated ? (
-            <button className="cta-button primary mobile-cta" onClick={() => { navigate('/dashboard'); setMobileMenuOpen(false); }}>
-              Dashboard →
-            </button>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                style={{
-                  display: 'block',
-                  color: 'var(--text-secondary)',
-                  textDecoration: 'none',
-                  fontSize: '0.95rem',
-                  padding: '10px 0',
-                  borderTop: '1px solid var(--glass-border)',
-                  fontFamily: "'Space Mono', monospace",
-                }}
-              >
-                Login
-              </Link>
-              <button className="cta-button primary mobile-cta" onClick={() => { setModalOpen(true); setMobileMenuOpen(false); }}>Get Started</button>
-            </>
-          )}
-        </nav>
-      </div>
+      <Navbar hasBanner onGetStartedClick={() => setModalOpen(true)} />
 
       <main>
         <ErrorBoundary fallback={<div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><h2>Failed to load 3D Scene</h2></div>}>
@@ -514,17 +362,26 @@ export const LandingPage = observer(() => {
             <div className="pricing-carousel" ref={pricingCarouselRef}>
 
               {((appStore.plans?.length || 0) > 0 ? appStore.plans : pricingPlans).map((plan, idx) => {
-                // Map DB plan attributes to pricing layout keys
-                const prices = {
-                  monthly: plan.monthlyPrice !== null ? `$${plan.monthlyPrice}` : 'Custom',
-                  yearly: plan.yearlyPrice !== null ? `$${plan.yearlyPrice}` : 'Custom',
-                  onetime: plan.oneTimePrice !== null ? `$${plan.oneTimePrice}` : 'Quote'
-                };
-                const trialText = plan.trialDays ? `${plan.trialDays}-Day Free Trial` : 'No Trial';
+                // Map DB plan attributes (or static fallback plan.prices) to pricing layout keys
+                const prices = 'prices' in plan
+                  ? plan.prices
+                  : {
+                      monthly: plan.monthlyPrice != null ? `$${plan.monthlyPrice}` : 'Custom',
+                      yearly: plan.yearlyPrice != null ? `$${plan.yearlyPrice}` : 'Custom',
+                      onetime: plan.oneTimePrice != null ? `$${plan.oneTimePrice}` : 'Quote'
+                    };
 
                 // Dynamically render plan features from DB (features / highlights / services) with static fallback
                 const staticPlan = pricingPlans.find(p => p.name.toLowerCase().includes(plan.name.toLowerCase())) || pricingPlans[0];
-                const dbFeatures = (plan as any).features || (plan as any).highlights || (plan.services?.length ? plan.services.map((s: any) => s.name || s.description) : null);
+                const dbFeatures = 'prices' in plan
+                  ? plan.features
+                  : (
+                      plan.features ||
+                      plan.highlights ||
+                      (plan.services?.length
+                        ? plan.services.map((s: PlanServiceItem) => s.name || s.description || '')
+                        : null)
+                    );
                 const displayFeatures = (Array.isArray(dbFeatures) && dbFeatures.length > 0) ? dbFeatures : staticPlan.features;
                 const isFeatured = plan.name.toLowerCase().includes('sportswear');
 
@@ -564,17 +421,9 @@ export const LandingPage = observer(() => {
                         Contact Sales
                       </button>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                      <div className="pricing-card__actions">
                         <button
                           className="cta-button primary w-100"
-                          style={{
-                            background: 'linear-gradient(45deg, var(--accent-1), var(--accent-2))',
-                            border: 'none',
-                            color: 'white',
-                            fontWeight: 700,
-                            boxShadow: '0 4px 15px rgba(99, 102, 241, 0.4)',
-                            transition: 'all 0.3s ease'
-                          }}
                           onClick={() => {
                             localStorage.setItem('selected_plan_id', String(plan.id));
                             localStorage.setItem('checkout_intent', 'monthly');
@@ -588,14 +437,7 @@ export const LandingPage = observer(() => {
                           Buy Now
                         </button>
                         <button
-                          className="cta-button secondary w-100"
-                          style={{
-                            background: 'transparent',
-                            border: '1px solid var(--accent-1)',
-                            color: 'var(--text-main)',
-                            fontSize: '0.85rem',
-                            padding: '0.5rem 1rem'
-                          }}
+                          className="cta-button secondary w-100 pricing-trial-btn"
                           onClick={() => {
                             localStorage.setItem('selected_plan_id', String(plan.id));
                             localStorage.setItem('checkout_intent', 'trial');
@@ -703,7 +545,7 @@ export const LandingPage = observer(() => {
           <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>Let's discuss how we can accelerate your business. Our engineering team responds to all inquiries within 24 hours.</p>
 
           {status === 'success' ? (
-            <div style={{ padding: '20px', background: 'rgba(0, 255, 128, 0.1)', border: '1px solid var(--accent-cyan)', borderRadius: '8px', color: 'white', textAlign: 'center' }}>
+            <div className="vs-alert vs-alert--success" style={{ textAlign: 'center' }}>
               Thank you! Your message has been received successfully. Our team will be in touch shortly.
             </div>
           ) : (
@@ -730,19 +572,26 @@ export const LandingPage = observer(() => {
               </div>
               <div className="form-group">
                 <label>E-Commerce Platform</label>
-                <select
-                  required
-                  value={formData.platform}
-                  onChange={e => setFormData({ ...formData, platform: e.target.value })}
-                  style={{ width: '100%', padding: '12px', background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', color: 'white', borderRadius: '4px', marginBottom: '16px', fontFamily: 'inherit' }}
-                >
-                  <option value="" disabled style={{ color: 'var(--text-muted)' }}>Select your platform</option>
-                  <option value="shopify" style={{ color: 'black' }}>Shopify</option>
-                  <option value="woocommerce" style={{ color: 'black' }}>WooCommerce</option>
-                  <option value="magento" style={{ color: 'black' }}>Magento</option>
-                  <option value="bigcommerce" style={{ color: 'black' }}>BigCommerce</option>
-                  <option value="custom" style={{ color: 'black' }}>Custom / Other</option>
-                </select>
+                <div className="vs-select-wrap">
+                  <select
+                    required
+                    className="vs-select"
+                    value={formData.platform}
+                    onChange={e => setFormData({ ...formData, platform: e.target.value })}
+                  >
+                    <option value="" disabled>Select your platform</option>
+                    <option value="shopify">Shopify</option>
+                    <option value="woocommerce">WooCommerce</option>
+                    <option value="magento">Magento</option>
+                    <option value="bigcommerce">BigCommerce</option>
+                    <option value="custom">Custom / Other</option>
+                  </select>
+                  <span className="vs-select__chevron" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </span>
+                </div>
               </div>
               <div className="form-group">
                 <label>Project Details</label>
@@ -754,7 +603,11 @@ export const LandingPage = observer(() => {
                   onChange={e => setFormData({ ...formData, message: e.target.value })}
                 ></textarea>
               </div>
-              {status === 'error' && <p style={{ color: '#ff4d4f', fontSize: '0.9rem', marginBottom: '1rem' }}>Message failed to send. Please try again or email us directly.</p>}
+              {status === 'error' && (
+                <div className="vs-alert vs-alert--error" style={{ marginBottom: '1rem' }}>
+                  Message failed to send. Please try again or email us directly.
+                </div>
+              )}
               <button type="submit" className="cta-button primary w-100" disabled={status === 'submitting'}>
                 {status === 'submitting' ? 'Sending...' : 'Send Message'}
               </button>

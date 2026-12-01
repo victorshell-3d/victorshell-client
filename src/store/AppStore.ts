@@ -1,7 +1,48 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { publicApi } from '../api/services';
 
-interface Service {
+export type ThemeMode = 'dark' | 'light';
+
+const THEME_STORAGE_KEY = 'theme';
+let themeListenersAttached = false;
+
+const getInitialTheme = (): ThemeMode => {
+  if (typeof window === 'undefined') return 'dark';
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') {
+      return saved;
+    }
+    const domTheme = document.documentElement.getAttribute('data-theme');
+    if (domTheme === 'light' || domTheme === 'dark') {
+      return domTheme;
+    }
+  } catch {
+    // Ignore storage access errors in restricted environments
+  }
+  return 'dark';
+};
+
+const applyThemeToDocument = (mode: ThemeMode) => {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (root.getAttribute('data-theme') !== mode) {
+    root.setAttribute('data-theme', mode);
+  }
+  if (root.style.colorScheme !== mode) {
+    root.style.colorScheme = mode;
+  }
+};
+
+export interface PlanServiceItem {
+  id: string | number;
+  name: string;
+  description?: string | null;
+  features?: string[];
+  featureLimits?: Record<string, number>;
+}
+
+export interface Service {
   id: string | number;
   name: string;
   description: string;
@@ -9,18 +50,22 @@ interface Service {
   highlights: string[];
 }
 
-interface Plan {
+export interface Plan {
   id: string | number;
   name: string;
   monthlyPrice: number | null;
   yearlyPrice: number | null;
   oneTimePrice: number | null;
   trialDays: number;
+  trial_days?: number;
+  isActive?: boolean;
+  features?: string[] | null;
   highlights: string[] | null;
-  services: any[];
+  services: PlanServiceItem[];
 }
 
 class AppStore {
+  theme: ThemeMode = getInitialTheme();
   audioMuted: boolean = true;
   mobileMenuOpen: boolean = false;
   
@@ -40,7 +85,59 @@ class AppStore {
 
   constructor() {
     makeAutoObservable(this);
+    this.initTheme();
   }
+
+  initTheme = () => {
+    if (typeof window === 'undefined') return;
+
+    const initial = getInitialTheme();
+    this.theme = initial;
+    applyThemeToDocument(initial);
+
+    if (themeListenersAttached) return;
+    themeListenersAttached = true;
+
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key === THEME_STORAGE_KEY && (event.newValue === 'light' || event.newValue === 'dark')) {
+        const nextTheme = event.newValue as ThemeMode;
+        runInAction(() => {
+          this.theme = nextTheme;
+        });
+        applyThemeToDocument(nextTheme);
+      }
+    });
+
+    if (typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(() => {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if ((attr === 'light' || attr === 'dark') && attr !== this.theme) {
+          runInAction(() => {
+            this.theme = attr;
+          });
+          document.documentElement.style.colorScheme = attr;
+        }
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme'],
+      });
+    }
+  };
+
+  setTheme = (mode: ThemeMode) => {
+    this.theme = mode;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // Ignore storage write errors
+    }
+    applyThemeToDocument(mode);
+  };
+
+  toggleTheme = () => {
+    this.setTheme(this.theme === 'dark' ? 'light' : 'dark');
+  };
 
   toggleAudio = () => {
     this.audioMuted = !this.audioMuted;

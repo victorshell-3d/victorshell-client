@@ -1,5 +1,6 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { useNavigate } from 'react-router-dom';
 import { Button, PageContainer } from '../../components/ui';
@@ -22,6 +23,8 @@ export const SolutionTemplate: React.FC<SolutionProps> = ({ title, subtitle, des
         <title>{title} | VictorShell</title>
         <meta name="description" content={description} />
       </Helmet>
+
+      <Navbar />
 
       <PageContainer size="lg">
         <button onClick={() => navigate('/')} className="vs-back-btn">

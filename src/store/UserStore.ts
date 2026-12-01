@@ -97,7 +97,7 @@ class UserStore {
           this.invoices = fetchedInvoices;
         });
 
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('Failed to fetch user data', err);
         runInAction(() => {
           this.error = 'Failed to fetch services. You might not have an active subscription.';

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import {
   ThreeViewer,
@@ -12,6 +12,33 @@ import {
   viewerStore
 } from '@trikomi/core';
 
+/**
+ * Minimal interface covering both standard Three.js color objects and
+ * diamond shader color-uniform values that expose a `set`, `setStyle`, or `setHex` method.
+ */
+interface ThreeColorTarget {
+  set?: (value: string) => void;
+  setStyle?: (style: string) => void;
+  setHex?: (hex: number) => void;
+}
+
+/**
+ * Minimal interface covering standard Three.js materials (MeshStandardMaterial, etc.)
+ * and custom diamond shader materials that may expose a `color.value` uniform or direct
+ * `color` property alongside `uniforms`.
+ */
+interface HeroMaterialLike {
+  name?: string;
+  isDiamondMaterial?: boolean;
+  needsUpdate?: boolean;
+  metalness?: number;
+  roughness?: number;
+  color?: ThreeColorTarget & { value?: ThreeColorTarget };
+  uniforms?: {
+    color?: { value?: ThreeColorTarget };
+  };
+}
+
 export const Hero = () => {
   const canvasRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<ThreeViewer | null>(null);
@@ -19,7 +46,7 @@ export const Hero = () => {
 
   // Temporarily disable on-demand rendering so the color change is visible,
   // then re-enable after a short idle period.
-  const flashRender = () => {
+  const flashRender = useCallback(() => {
     const viewer = viewerRef.current;
     if (!viewer) return;
     viewer.enableOnDemandRendering = false;
@@ -27,14 +54,14 @@ export const Hero = () => {
     onDemandDebounceRef.current = setTimeout(() => {
       viewer.enableOnDemandRendering = true;
     }, 300);
-  };
+  }, []);
   const [isLidOpen, setIsLidOpen] = useState(true);
   const [ringMetalColor, setRingMetalColor] = useState('#9e5400');
   const [boxVelvetColor, setBoxVelvetColor] = useState('#4b0b0b');
   const [diamondColor, setDiamondColor] = useState('#988181');
   const [showControls, setShowControls] = useState(true);
 
-  const setThreeColor = (colorObj: any, colorHex: string) => {
+  const setThreeColor = useCallback((colorObj: ThreeColorTarget, colorHex: string) => {
     if (!colorObj) return;
     if (typeof colorObj.set === 'function') {
       colorObj.set(colorHex);
@@ -43,20 +70,21 @@ export const Hero = () => {
     } else if (typeof colorObj.setHex === 'function') {
       colorObj.setHex(parseInt(colorHex.replace('#', '0x')));
     }
-  };
+  }, []);
 
-  const updateDiamondColor = (colorHex: string) => {
+  const updateDiamondColor = useCallback((colorHex: string) => {
     const viewer = viewerRef.current;
     if (!viewer) return;
 
-    viewer.scene.traverse((child: any) => {
-      if (child.isMesh) {
+    viewer.scene.traverse((child: THREE.Object3D) => {
+      if ((child as THREE.Mesh).isMesh) {
         const nameLower = (child.name || '').toLowerCase();
         const isDiamondMesh = nameLower.includes('diamond') || nameLower.includes('stone') || nameLower.includes('gem');
 
         let hasDiamondMaterial = false;
-        if (child.material) {
-          const mats = Array.isArray(child.material) ? child.material : [child.material];
+        const mesh = child as THREE.Mesh;
+        if (mesh.material) {
+          const mats: HeroMaterialLike[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const mat of mats) {
             const matName = (mat.name || '').toLowerCase();
             if (matName.includes('diamond') || matName.includes('stone') || mat.isDiamondMaterial || isDiamondMesh) {
@@ -67,9 +95,9 @@ export const Hero = () => {
         }
 
         if (isDiamondMesh || hasDiamondMaterial) {
-          if (child.material) {
-            const mats = Array.isArray(child.material) ? child.material : [child.material];
-            mats.forEach((mat: any) => {
+          if (mesh.material) {
+            const mats: HeroMaterialLike[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            mats.forEach((mat: HeroMaterialLike) => {
               if (mat.color && mat.color.value && (typeof mat.color.value.set === 'function' || typeof mat.color.value.setStyle === 'function')) {
                 setThreeColor(mat.color.value, colorHex);
               } else if (mat.color && (typeof mat.color.set === 'function' || typeof mat.color.setStyle === 'function')) {
@@ -85,21 +113,22 @@ export const Hero = () => {
     });
 
     flashRender();
-  };
+  }, [setThreeColor, flashRender]);
 
-  const updateMetalColor = (colorHex: string) => {
+  const updateMetalColor = useCallback((colorHex: string) => {
     const viewer = viewerRef.current;
     if (!viewer) return;
 
-    viewer.scene.traverse((child: any) => {
-      if (child.isMesh && child.material) {
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        mats.forEach((mat: any) => {
+    viewer.scene.traverse((child: THREE.Object3D) => {
+      if ((child as THREE.Mesh).isMesh && (child as THREE.Mesh).material) {
+        const mesh = child as THREE.Mesh;
+        const mats: HeroMaterialLike[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((mat: HeroMaterialLike) => {
           if (
             (child.name && child.name.toLowerCase().includes('metal_ring')) ||
             (mat.name && mat.name.toLowerCase().includes('gold_white'))
           ) {
-            setThreeColor(mat.color, colorHex);
+            if (mat.color) setThreeColor(mat.color, colorHex);
             mat.metalness = 1.0;
             mat.roughness = 0.1;
             mat.needsUpdate = true;
@@ -109,18 +138,19 @@ export const Hero = () => {
     });
 
     flashRender();
-  };
+  }, [setThreeColor, flashRender]);
 
-  const updateBoxVelvetColor = (colorHex: string) => {
+  const updateBoxVelvetColor = useCallback((colorHex: string) => {
     const viewer = viewerRef.current;
     if (!viewer) return;
 
-    viewer.scene.traverse((child: any) => {
-      if (child.isMesh && child.material) {
-        const mats = Array.isArray(child.material) ? child.material : [child.material];
-        mats.forEach((mat: any) => {
+    viewer.scene.traverse((child: THREE.Object3D) => {
+      if ((child as THREE.Mesh).isMesh && (child as THREE.Mesh).material) {
+        const mesh = child as THREE.Mesh;
+        const mats: HeroMaterialLike[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((mat: HeroMaterialLike) => {
           if (mat.name && mat.name.toLowerCase().includes('rouge')) {
-            setThreeColor(mat.color, colorHex);
+            if (mat.color) setThreeColor(mat.color, colorHex);
             mat.roughness = 0.6;
             mat.needsUpdate = true;
           }
@@ -129,14 +159,14 @@ export const Hero = () => {
     });
 
     flashRender();
-  };
+  }, [setThreeColor, flashRender]);
 
   const toggleLid = () => {
     const viewer = viewerRef.current;
     if (!viewer) return;
-    const animPlugin = viewer.getPlugin(AnimationPlugin) as any;
+    const animPlugin = viewer.getPlugin(AnimationPlugin);
     if (!animPlugin) return;
-    const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin) as any;
+    const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
     if (!controlsPlugin || !controlsPlugin.controls) return;
 
     const controls = controlsPlugin.controls;
@@ -204,13 +234,14 @@ export const Hero = () => {
 
   useEffect(() => {
     // Skip 3D viewer initialization during SEO prerendering to prevent Puppeteer WebGL crashes
-    if ((window as any).__PRERENDER_INJECTED) {
+    if (window.__PRERENDER_INJECTED) {
       return;
     }
 
-    if (!canvasRef.current) return;
+    const canvasEl = canvasRef.current;
+    if (!canvasEl) return;
 
-    const viewer = new ThreeViewer(canvasRef.current, viewerStore, {
+    const viewer = new ThreeViewer(canvasEl, viewerStore, {
       assetBaseUrl: '/assets/',
       enableOnDemandRendering: true,
       onAuthorized: () => { viewer.addPlugin(new DiamondPlugin()); }
@@ -284,7 +315,7 @@ export const Hero = () => {
 
         // Set camera position using Three's Spherical class helper
         const spherical = new THREE.Spherical(currentRadius, currentTheta, currentAlpha);
-        const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin) as any;
+        const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
         if (controlsPlugin && controlsPlugin.controls) {
           const target = controlsPlugin.controls.target;
           viewer.camera.position.setFromSpherical(spherical).add(target);
@@ -314,7 +345,7 @@ export const Hero = () => {
     const gltfPlugin = viewer.getPlugin(GLTFPlugin) as GLTFPlugin;
     if (gltfPlugin && gltfPlugin.loadModel) {
       gltfPlugin.loadModel('/assets/ring.glb', 'ring.glb').then(() => {
-        const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin) as any;
+        const controlsPlugin = viewer.getPlugin(OrbitControlsPlugin);
         if (controlsPlugin && controlsPlugin.controls) {
           controlsPlugin.resetView();
 
@@ -343,16 +374,20 @@ export const Hero = () => {
               }
               break;
             }
-            case 'Object_10':
-              if (mesh.material && (mesh.material as any).color) {
-                (mesh.material as any).color.set('black');
+            case 'Object_10': {
+              const mat10 = mesh.material as THREE.MeshStandardMaterial;
+              if (mat10 && mat10.color) {
+                mat10.color.set('black');
               }
               break;
-            case 'Object_8':
-              if (mesh.material && (mesh.material as any).color) {
-                (mesh.material as any).color.set('black');
+            }
+            case 'Object_8': {
+              const mat8 = mesh.material as THREE.MeshStandardMaterial;
+              if (mat8 && mat8.color) {
+                mat8.color.set('black');
               }
               break;
+            }
 
             default:
               break;
@@ -392,7 +427,7 @@ export const Hero = () => {
         const file = event.dataTransfer.files[0];
         if (file.name.endsWith('.glb') || file.name.endsWith('.gltf')) {
           const url = URL.createObjectURL(file);
-          const gltfPlugin = viewer.getPlugin(GLTFPlugin) as any;
+          const gltfPlugin = viewer.getPlugin(GLTFPlugin);
           if (gltfPlugin && gltfPlugin.loadModel) {
             gltfPlugin.loadModel(url, `${file.name}_${Date.now()}`);
           } else {
@@ -402,216 +437,46 @@ export const Hero = () => {
       }
     };
 
-    if (canvasRef.current) {
-      canvasRef.current.addEventListener('dragenter', preventDefaults);
-      canvasRef.current.addEventListener('dragover', preventDefaults);
-      canvasRef.current.addEventListener('dragleave', preventDefaults);
-      canvasRef.current.addEventListener('drop', handleDrop);
-    }
+    canvasEl.addEventListener('dragenter', preventDefaults);
+    canvasEl.addEventListener('dragover', preventDefaults);
+    canvasEl.addEventListener('dragleave', preventDefaults);
+    canvasEl.addEventListener('drop', handleDrop);
 
     return () => {
-      if (canvasRef.current) {
-        canvasRef.current.removeEventListener('dragenter', preventDefaults);
-        canvasRef.current.removeEventListener('dragover', preventDefaults);
-        canvasRef.current.removeEventListener('dragleave', preventDefaults);
-        canvasRef.current.removeEventListener('drop', handleDrop);
-      }
+      canvasEl.removeEventListener('dragenter', preventDefaults);
+      canvasEl.removeEventListener('dragover', preventDefaults);
+      canvasEl.removeEventListener('dragleave', preventDefaults);
+      canvasEl.removeEventListener('drop', handleDrop);
       viewerStore.setActiveModelName('');
       viewerStore.viewer = null;
       viewer.dispose();
       viewerRef.current = null;
     };
-  }, []);
+  }, [updateDiamondColor, updateMetalColor, updateBoxVelvetColor]);
 
   return (
-    <section className="hero-section" id="home" style={{ position: 'relative', minHeight: '100vh', display: 'flex', alignItems: 'center' }}>
+    <section className="hero-section" id="home">
       {/* Background/Full-Width canvas container */}
       <div ref={canvasRef} id="Renderer" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 1, outline: 'none', cursor: 'grab', pointerEvents: 'auto', touchAction: 'none' }} />
 
       {/* Mobile Scroll Safe Zone (bottom 30%) */}
       <div className="mobile-scroll-zone" />
 
-      <div
-        className={`configurator-controls ${showControls ? '' : 'collapsed'}`}
-        style={{
-          pointerEvents: 'auto',
-          zIndex: 15,
-          position: 'absolute',
-          top: '50%',
-          right: 0,
-          transform: showControls ? 'translateY(-50%)' : 'translateY(-50%) translateX(100%)',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '12px',
-          background: 'var(--glass-bg)',
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)',
-          padding: '16px 8px',
-          borderRadius: '16px 0 0 16px',
-          border: '1px solid var(--glass-border)',
-          borderRight: 'none',
-          transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-        }}
-      >
-        {/* Collapse/Expand Toggle Button */}
-        <button
-          className="configurator-toggle"
-          onClick={() => setShowControls(!showControls)}
-          title={showControls ? "Hide Controls" : "Show Controls"}
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '-20px',
-            transform: 'translateY(-50%)',
-            width: '20px',
-            height: '50px',
-            background: 'var(--glass-bg)',
-            backdropFilter: 'blur(24px)',
-            WebkitBackdropFilter: 'blur(24px)',
-            border: '1px solid var(--glass-border)',
-            borderRight: 'none',
-            borderRadius: '8px 0 0 8px',
-            color: 'var(--text-main)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: '0.65rem',
-            outline: 'none'
-          }}
-        >
-          {showControls ? '❯' : '❮'}
-        </button>
-
-        {/* Ring Metal Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Metal</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{
-              background: ringMetalColor,
-              display: 'block',
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              cursor: 'pointer',
-              border: '1.5px solid rgba(255, 255, 255, 0.4)',
-              boxShadow: '0 2px 5px rgba(0, 0, 0, 0.3)',
-              position: 'relative'
-            }}
-            title="Ring Metal Color"
-          >
-            <input
-              type="color"
-              value={ringMetalColor}
-              onChange={(e) => handleMetalColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Box Velvet Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Velvet</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{
-              background: boxVelvetColor,
-              display: 'block',
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              cursor: 'pointer',
-              border: '1.5px solid rgba(255, 255, 255, 0.4)',
-              boxShadow: '0 2px 5px rgba(0, 0, 0, 0.3)',
-              position: 'relative'
-            }}
-            title="Box Velvet Color"
-          >
-            <input
-              type="color"
-              value={boxVelvetColor}
-              onChange={(e) => handleBoxVelvetColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Diamond Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Stone</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{
-              background: diamondColor === '#ffffff'
-                ? 'radial-gradient(circle, #ffffff 0%, #e0e0e0 70%, #b0b0b0 100%)'
-                : diamondColor,
-              display: 'block',
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              cursor: 'pointer',
-              border: '1.5px solid rgba(255, 255, 255, 0.4)',
-              boxShadow: '0 2px 5px rgba(0, 0, 0, 0.3)',
-              position: 'relative'
-            }}
-            title="Diamond Color"
-          >
-            <input
-              type="color"
-              value={diamondColor}
-              onChange={(e) => handleDiamondColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Action Buttons */}
-        <div style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '8px', width: '100%', display: 'flex', justifyContent: 'center' }}>
-          <button
-            className="configurator-tab active"
-            style={{
-              background: 'var(--color-primary, #6366f1)',
-              color: '#fff',
-              border: 'none',
-              cursor: 'pointer',
-              width: '20px',
-              height: '20px',
-              borderRadius: '50%',
-              fontWeight: 700,
-              fontSize: '0.38rem',
-              textTransform: 'uppercase',
-              letterSpacing: '0.02em',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 0,
-              boxShadow: '0 2px 5px rgba(99, 102, 241, 0.4)'
-            }}
-            onClick={toggleLid}
-            title={isLidOpen ? "Close Box" : "Open Box"}
-          >
-            {isLidOpen ? "C" : "O"}
-          </button>
-        </div>
-      </div>
-
-      <div className="hero-container" style={{ position: 'relative', zIndex: 10, maxWidth: '1280px', margin: '0 auto', width: '100%', padding: '0 5%', pointerEvents: 'none' }}>
-        <div className="hero-content" style={{ pointerEvents: 'none', marginTop: '100px' }}>
+      <div className="hero-container">
+        <div className="hero-content">
           <h1 className="hero-title">
             Immersive <span className="gradient-text" style={{ background: 'linear-gradient(to right, var(--accent-1), var(--accent-2))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>3D Commerce</span><br /> Infrastructure for Next-Generation Retail.
           </h1>
-          <p style={{ fontSize: '1.15rem', color: 'var(--text-muted)', lineHeight: '1.6', marginBottom: '2.5rem', maxWidth: '500px' }}>
-            Reduce product return rates by up to 30% and accelerate conversions with interactive 3D & AR. Powered by the proprietary Trikomi SDK, our engine runs natively in mobile browsers—no apps, no plugins, just instant immersion.
+          <p className="hero-desc">
+            Reduce product return rates by up to 30% and accelerate conversions with interactive 3D &amp; AR. Powered by the proprietary Trikomi SDK, our engine runs natively in mobile browsers—no apps, no plugins, just instant immersion.
           </p>
-          <div className="hero-actions" style={{ display: 'flex', gap: '1rem', pointerEvents: 'auto', marginBottom: '2rem' }}>
+          <div className="hero-actions">
             <a href="https://victorshell-3d.github.io/trikomi-react-demo/" target="_blank" rel="noopener noreferrer" className="cta-button primary large">Launch Live 3D Demo</a>
             <a href="#pricing" className="cta-button secondary large">Explore the Cloud Platform</a>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', opacity: 0.8 }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px' }}>Seamless Integration:</span>
-            <div style={{ display: 'flex', gap: '1rem', fontWeight: 600, color: 'var(--text-main)', fontSize: '0.9rem' }}>
+          <div className="hero-integrations">
+            <span className="hero-integrations__label">Seamless Integration:</span>
+            <div className="hero-integrations__list">
               <span>Shopify</span>
               <span>•</span>
               <span>WooCommerce</span>
@@ -621,8 +486,92 @@ export const Hero = () => {
           </div>
         </div>
 
-        {/* Transparent visual area overlay matching grid layout column */}
-        <div className="hero-visual" style={{ pointerEvents: 'none', height: '500px' }} />
+        {/* Product preview column spacer for desktop 3D framing */}
+        <div className="hero-visual" aria-hidden="true" />
+      </div>
+
+      {/* Material Color Controls — vertically docked to the right side of the hero product preview */}
+      <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
+        {/* Collapse/Expand Toggle Tab on Left Edge */}
+        <button
+          type="button"
+          className="configurator-toggle"
+          onClick={() => setShowControls(!showControls)}
+          title={showControls ? "Hide Controls" : "Show Controls"}
+          aria-expanded={showControls}
+          aria-label={showControls ? "Hide Material Controls" : "Show Material Controls"}
+        >
+          {showControls ? '❯' : '❮'}
+        </button>
+
+        <div className="configurator-controls__items">
+          {/* Ring Metal Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Metal</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{ background: ringMetalColor }}
+              title="Ring Metal Color"
+            >
+              <input
+                type="color"
+                value={ringMetalColor}
+                onChange={(e) => handleMetalColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Box Velvet Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Velvet</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{ background: boxVelvetColor }}
+              title="Box Velvet Color"
+            >
+              <input
+                type="color"
+                value={boxVelvetColor}
+                onChange={(e) => handleBoxVelvetColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Diamond Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Stone</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{
+                background: diamondColor === '#ffffff'
+                  ? 'radial-gradient(circle, #ffffff 0%, #e0e0e0 70%, #b0b0b0 100%)'
+                  : diamondColor
+              }}
+              title="Diamond Color"
+            >
+              <input
+                type="color"
+                value={diamondColor}
+                onChange={(e) => handleDiamondColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="hero-dock-divider">
+            <button
+              type="button"
+              className="configurator-tab active"
+              onClick={toggleLid}
+              title={isLidOpen ? "Close Box" : "Open Box"}
+            >
+              {isLidOpen ? "C" : "O"}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

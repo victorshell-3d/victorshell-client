@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Card, CardContent, Button, TextField, FormGroup, FormControlLabel, Checkbox, MenuItem, Select, FormControl, InputLabel, Alert, CircularProgress, Chip, Stack } from '@mui/material';
+import { Box, Typography, Card, CardContent, Button, TextField, FormGroup, FormControlLabel, Checkbox, MenuItem, Select, FormControl, InputLabel, Alert, CircularProgress, Stack } from '@mui/material';
 import { VpnKey, ContentCopy, CheckCircle } from '@mui/icons-material';
 import { apiClient as api } from '../../../api/client';
+import { getErrorMessage } from '../../../utils/errors';
 
 const AVAILABLE_SERVICES = [
   '3D Viewer',
@@ -34,25 +35,26 @@ export const AdminLicenseManager: React.FC = () => {
   const [issuedPublicId, setIssuedPublicId] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
-  const fetchUsers = async () => {
-    setFetchingUsers(true);
-    try {
-      const res = await api.get('/admin/users');
-      if (res.data && res.data.users) {
-        setUsers(res.data.users);
-        if (res.data.users.length > 0) {
-          setSelectedUserId(res.data.users[0].id);
-        }
-      }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch users');
-    } finally {
-      setFetchingUsers(false);
-    }
-  };
 
   useEffect(() => {
-    fetchUsers();
+    // Async loader scoped inside the effect — avoids react-hooks/set-state-in-effect.
+    const load = async () => {
+      setFetchingUsers(true);
+      try {
+        const res = await api.get('/admin/users');
+        if (res.data && res.data.users) {
+          setUsers(res.data.users);
+          if (res.data.users.length > 0) {
+            setSelectedUserId(res.data.users[0].id);
+          }
+        }
+      } catch (err: unknown) {
+        setError(getErrorMessage(err, 'Failed to fetch users'));
+      } finally {
+        setFetchingUsers(false);
+      }
+    };
+    void load();
   }, []);
 
   const handleToggleService = (service: string) => {
@@ -103,8 +105,8 @@ export const AdminLicenseManager: React.FC = () => {
       } else {
         setError('License issued, but key token was not returned.');
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to issue license');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to issue license'));
     } finally {
       setLoading(false);
     }
@@ -119,8 +121,8 @@ export const AdminLicenseManager: React.FC = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 900, mx: 'auto', p: 3 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
+    <Box sx={{ maxWidth: 900, mx: 'auto', p: { xs: 0, sm: 2, md: 3 } }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 3 }}>
         <VpnKey sx={{ fontSize: 32, color: 'primary.main' }} />
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 700 }}>
@@ -139,7 +141,7 @@ export const AdminLicenseManager: React.FC = () => {
       )}
 
       <Card sx={{ mb: 4, bgcolor: 'background.paper', borderRadius: 2 }}>
-        <CardContent sx={{ p: 4 }}>
+        <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
           {fetchingUsers ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
               <CircularProgress size={32} />
@@ -171,7 +173,7 @@ export const AdminLicenseManager: React.FC = () => {
               />
 
               <Box>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1 }}>
                   <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
                     Module Features Enabled
                   </Typography>
@@ -221,8 +223,8 @@ export const AdminLicenseManager: React.FC = () => {
       </Card>
 
       {issuedKey && (
-        <Card sx={{ bgcolor: 'rgba(99, 102, 241, 0.08)', borderColor: 'primary.main', borderRadius: 2 }}>
-          <CardContent sx={{ p: 4 }}>
+        <Card sx={{ bgcolor: 'var(--accent-bg-subtle)', border: '1px solid var(--accent-1)', borderRadius: 2 }}>
+          <CardContent sx={{ p: { xs: 2, sm: 4 } }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
               <CheckCircle color="success" />
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
@@ -235,11 +237,12 @@ export const AdminLicenseManager: React.FC = () => {
             <Box
               sx={{
                 p: 2,
-                bgcolor: '#0a0a0a',
+                bgcolor: 'var(--surface-code)',
+                color: 'var(--text-main)',
                 borderRadius: 1,
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1px solid var(--border-subtle)',
                 wordBreak: 'break-all',
-                fontFamily: 'monospace',
+                fontFamily: 'var(--font-mono)',
                 fontSize: 12,
                 mb: 2,
               }}
@@ -255,13 +258,13 @@ export const AdminLicenseManager: React.FC = () => {
                 <Box
                   sx={{
                     p: 2,
-                    bgcolor: '#0a0a0a',
+                    bgcolor: 'var(--surface-code)',
                     borderRadius: 1,
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    border: '1px solid var(--border-subtle)',
                     wordBreak: 'break-all',
-                    fontFamily: 'monospace',
+                    fontFamily: 'var(--font-mono)',
                     fontSize: 14,
-                    color: '#6ee7b7',
+                    color: 'var(--status-success-text)',
                     mb: 3,
                   }}
                 >

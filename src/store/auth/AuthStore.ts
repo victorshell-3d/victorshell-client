@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { apiClient, setUnauthorizedHandler } from '../../api/client';
+import { getErrorMessage } from '../../utils/errors';
 
 export interface User {
   id: number | string;
@@ -48,7 +49,7 @@ class AuthStore {
       runInAction(() => {
         this.user = res.data;
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to fetch user', err);
       this.logout();
     } finally {
@@ -68,9 +69,9 @@ class AuthStore {
         this.user = res.data.user;
       });
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       runInAction(() => {
-        this.error = err.response?.data?.message || err.response?.data?.error || 'Login failed';
+        this.error = getErrorMessage(err, 'Login failed');
       });
       return false;
     } finally {
@@ -90,9 +91,9 @@ class AuthStore {
         this.user = res.data.user;
       });
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       runInAction(() => {
-        this.error = err.response?.data?.message || err.response?.data?.error || 'Google login failed';
+        this.error = getErrorMessage(err, 'Google login failed');
       });
       return false;
     } finally {
@@ -117,9 +118,9 @@ class AuthStore {
         this.user = res.data.user;
       });
       return true;
-    } catch (err: any) {
+    } catch (err: unknown) {
       runInAction(() => {
-        this.error = err.response?.data?.message || err.response?.data?.error || 'Registration failed';
+        this.error = getErrorMessage(err, 'Registration failed');
       });
       return false;
     } finally {

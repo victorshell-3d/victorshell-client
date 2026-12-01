@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './ui.css';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
 }
@@ -80,7 +80,7 @@ export const Tabs: React.FC<TabsProps> = ({ tabs, activeTab, onChange }) => (
 );
 
 interface AlertProps {
-  variant?: 'info' | 'success' | 'warning';
+  variant?: 'info' | 'success' | 'warning' | 'error';
   children: React.ReactNode;
 }
 
@@ -96,35 +96,24 @@ interface AccordionItem {
 export const Accordion: React.FC<{ items: AccordionItem[] }> = ({ items }) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+    <div className="vs-accordion">
       {items.map((item, idx) => {
         const isOpen = openIndex === idx;
         return (
-          <div key={item.title} className="vs-card" style={{ padding: '1rem 1.25rem' }}>
+          <div key={item.title} className="vs-card vs-accordion__item">
             <button
               type="button"
+              className="vs-accordion__trigger"
+              aria-expanded={isOpen}
               onClick={() => setOpenIndex(isOpen ? null : idx)}
-              style={{
-                width: '100%',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-main)',
-                fontWeight: 600,
-                fontSize: '0.95rem',
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
             >
               <span>{item.title}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", color: 'var(--accent-1)' }}>
+              <span className="vs-accordion__icon">
                 {isOpen ? '−' : '+'}
               </span>
             </button>
             {isOpen && (
-              <p style={{ color: 'var(--text-muted)', marginTop: '0.75rem', marginBottom: 0, fontSize: '0.9rem' }}>
+              <p className="vs-accordion__content">
                 {item.content}
               </p>
             )}
@@ -171,7 +160,7 @@ interface SwatchPickerProps {
 }
 
 export const SwatchPicker: React.FC<SwatchPickerProps> = ({ colors, value, onChange }) => (
-  <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+  <div className="vs-swatch-row">
     {colors.map((c) => (
       <button
         key={c.name}
@@ -207,10 +196,10 @@ export const SliderControl: React.FC<SliderControlProps> = ({
   unit = '',
   onChange,
 }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
-      <span style={{ color: 'var(--text-muted)' }}>{label}</span>
-      <span style={{ fontFamily: "'Space Mono', monospace", fontWeight: 600 }}>
+  <div className="vs-slider-wrap">
+    <div className="vs-slider-head">
+      <span className="vs-text-muted">{label}</span>
+      <span className="vs-slider-val">
         {value}{unit}
       </span>
     </div>
@@ -249,7 +238,13 @@ interface SwitchProps {
 }
 
 export const Switch: React.FC<SwitchProps> = ({ label, checked, onChange }) => (
-  <label className="vs-control-row" onClick={() => onChange(!checked)}>
+  <label className="vs-control-row">
+    <input
+      type="checkbox"
+      className="vs-sr-only"
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+    />
     <span className={`vs-switch ${checked ? 'vs-switch--on' : ''}`}>
       <span className="vs-switch__thumb" />
     </span>
@@ -258,13 +253,21 @@ export const Switch: React.FC<SwitchProps> = ({ label, checked, onChange }) => (
 );
 
 interface CheckboxProps {
-  label: string;
+  label: React.ReactNode;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  required?: boolean;
 }
 
-export const Checkbox: React.FC<CheckboxProps> = ({ label, checked, onChange }) => (
-  <label className="vs-control-row" onClick={() => onChange(!checked)}>
+export const Checkbox: React.FC<CheckboxProps> = ({ label, checked, onChange, required }) => (
+  <label className="vs-control-row">
+    <input
+      type="checkbox"
+      className="vs-sr-only"
+      checked={checked}
+      onChange={(e) => onChange(e.target.checked)}
+      required={required}
+    />
     <span className={`vs-check ${checked ? 'vs-check--on' : ''}`}>
       {checked && (
         <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
@@ -297,19 +300,42 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({ options, value, onChange
   </div>
 );
 
-interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
-  label?: string;
-  options: string[];
+interface SelectOption {
+  label: string;
+  value: string;
 }
 
-export const Select: React.FC<SelectProps> = ({ label, options, className = '', ...props }) => (
+interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
+  label?: string;
+  options: (string | SelectOption)[];
+  placeholder?: string;
+}
+
+export const Select: React.FC<SelectProps> = ({ label, options, placeholder, className = '', ...props }) => (
   <div className="vs-input-group">
     {label && <label className="vs-label">{label}</label>}
-    <select className={`vs-select ${className}`} {...props}>
-      {options.map((opt) => (
-        <option key={opt} value={opt}>{opt}</option>
-      ))}
-    </select>
+    <div className="vs-select-wrap">
+      <select className={`vs-select ${className}`} {...props}>
+        {placeholder && (
+          <option value="" disabled>
+            {placeholder}
+          </option>
+        )}
+        {options.map((opt) => {
+          const item = typeof opt === 'string' ? { label: opt, value: opt } : opt;
+          return (
+            <option key={item.value} value={item.value}>
+              {item.label}
+            </option>
+          );
+        })}
+      </select>
+      <span className="vs-select__chevron" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </span>
+    </div>
   </div>
 );
 
@@ -322,7 +348,7 @@ interface StepperProps {
 }
 
 export const Stepper: React.FC<StepperProps> = ({ label, value, min = 1, max = 99, onChange }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+  <div className="vs-input-group">
     {label && <span className="vs-label">{label}</span>}
     <div className="vs-stepper">
       <button type="button" className="vs-stepper__btn" onClick={() => onChange(Math.max(min, value - 1))}>−</button>
@@ -333,11 +359,11 @@ export const Stepper: React.FC<StepperProps> = ({ label, value, min = 1, max = 9
 );
 
 export const ProgressBar: React.FC<{ value: number; label?: string }> = ({ value, label }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+  <div className="vs-slider-wrap">
     {label && (
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.82rem' }}>
-        <span style={{ color: 'var(--text-muted)' }}>{label}</span>
-        <span style={{ fontFamily: "'Space Mono', monospace" }}>{value}%</span>
+      <div className="vs-slider-head">
+        <span className="vs-text-muted">{label}</span>
+        <span className="vs-slider-val">{value}%</span>
       </div>
     )}
     <div className="vs-progress">
@@ -354,13 +380,22 @@ interface ModalProps {
 }
 
 export const Modal: React.FC<ModalProps> = ({ open, title, onClose, children }) => {
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
   return (
-    <div className="vs-modal-backdrop" onClick={onClose}>
+    <div className="vs-modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <div className="vs-modal" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, fontSize: '1.1rem' }}>{title}</h3>
-          <button type="button" onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: '1.25rem', cursor: 'pointer' }}>×</button>
+        <div className="vs-modal__header">
+          <h3 className="vs-modal__title">{title}</h3>
+          <button type="button" className="vs-modal__close" onClick={onClose} aria-label="Close modal">×</button>
         </div>
         {children}
       </div>
@@ -387,7 +422,7 @@ interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement
 export const Textarea: React.FC<TextareaProps> = ({ label, className = '', ...props }) => (
   <div className="vs-input-group">
     {label && <label className="vs-label">{label}</label>}
-    <textarea className={`vs-input ${className}`} {...props} />
+    <textarea className={`vs-textarea ${className}`} {...props} />
   </div>
 );
 
@@ -424,7 +459,7 @@ export const Stack: React.FC<{ gap?: 'sm' | 'md' | 'lg'; children: React.ReactNo
 
 export const Row: React.FC<{
   gap?: 'sm' | 'md';
-  justify?: 'start' | 'between' | 'end';
+  justify?: 'start' | 'between' | 'end' | 'center';
   children: React.ReactNode;
 }> = ({ gap = 'md', justify = 'start', children }) => (
   <div className={`vs-row vs-row--${gap} ${justify !== 'start' ? `vs-row--${justify}` : ''}`}>

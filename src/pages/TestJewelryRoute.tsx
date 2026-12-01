@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useNavigate } from 'react-router-dom';
-import * as THREE from 'three';
 import {
   ThreeViewer,
   OrbitControlsPlugin,
@@ -12,6 +11,8 @@ import {
   DiamondPlugin,
   viewerStore
 } from '@trikomi/core';
+import { Navbar } from '../components/layout/Navbar';
+import { Button } from '../components/ui';
 
 export const TestJewelryRoute = observer(() => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -68,53 +69,27 @@ export const TestJewelryRoute = observer(() => {
   }, []);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', position: 'relative', overflow: 'hidden', background: '#0a0c1c' }}>
+    <div className="vs-test-viewport">
+      <Navbar />
+
       {/* Test Navigation Bar */}
-      <div style={{
-        position: 'absolute',
-        top: '20px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 1000,
-        display: 'flex',
-        gap: '12px',
-        background: 'rgba(15, 23, 42, 0.85)',
-        backdropFilter: 'blur(16px)',
-        padding: '8px 16px',
-        borderRadius: '30px',
-        border: '1px solid rgba(255, 255, 255, 0.2)',
-        boxShadow: '0 4px 20px rgba(0,0,0,0.5)'
-      }}>
-        <button
+      <div className="vs-test-bar">
+        <Button
+          type="button"
+          variant="primary"
+          size="sm"
           onClick={() => navigate('/test-jewelry')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '20px',
-            border: 'none',
-            background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-            color: '#fff',
-            fontWeight: 600,
-            fontSize: '0.85rem',
-            cursor: 'pointer'
-          }}
         >
           💎 3D Jewelry Test Route (/test-jewelry)
-        </button>
-        <button
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
           onClick={() => navigate('/login')}
-          style={{
-            padding: '8px 18px',
-            borderRadius: '20px',
-            border: '1px solid rgba(255,255,255,0.2)',
-            background: 'transparent',
-            color: '#94a3b8',
-            fontWeight: 600,
-            fontSize: '0.85rem',
-            cursor: 'pointer'
-          }}
         >
           🔐 Switch to Login Route (/login)
-        </button>
+        </Button>
       </div>
 
       {/* 3D Viewport Canvas */}

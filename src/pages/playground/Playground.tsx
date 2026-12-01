@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { reaction } from 'mobx';
+import { observer } from 'mobx-react-lite';
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
@@ -6,15 +8,38 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { appStore } from '../../store/AppStore';
+import { Navbar } from '../../components/layout/Navbar';
+import { Badge, Button, Input, Textarea } from '../../components/ui';
+import { getErrorMessage } from '../../utils/errors';
+
+/** Shape of the JSON response from /api/public/sync-license and /api/public/validate-license. */
+interface SdkSyncResponse {
+  token?: string;
+  message?: string;
+  reason?: string;
+  revoked?: boolean;
+  [key: string]: unknown;
+}
+
+/** Decoded JWT claims from a Trikomi ES256 license token. */
+interface DecodedJwtClaims {
+  kid?: string;
+  b?: boolean;
+  e?: number;
+  d?: string[];
+  features?: string[];
+  [key: string]: unknown;
+}
 
 interface LogEntry {
   timestamp: string;
   type: 'info' | 'success' | 'warning' | 'error';
   message: string;
-  details?: any;
+  details?: unknown;
 }
 
-export const Playground = () => {
+export const Playground = observer(() => {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Playground Config State
@@ -26,9 +51,9 @@ export const Playground = () => {
   const [extractedJwt, setExtractedJwt] = useState<string>('');
 
   const [loading, setLoading] = useState<boolean>(false);
-  const [syncResult, setSyncResult] = useState<any>(null);
-  const [validateResult, setValidateResult] = useState<any>(null);
-  const [jwtClaims, setJwtClaims] = useState<any>(null);
+  const [syncResult, setSyncResult] = useState<SdkSyncResponse | null>(null);
+  const [, setValidateResult] = useState<SdkSyncResponse | null>(null);
+  const [jwtClaims, setJwtClaims] = useState<DecodedJwtClaims | null>(null);
   const [logs, setLogs] = useState<LogEntry[]>([]);
 
   // Parse config input whenever user changes text
@@ -46,12 +71,12 @@ export const Playground = () => {
       if (jwt) {
         decodeJwtPayload(jwt);
       }
-    } catch (e) {
+    } catch {
       // ignore partial typing errors
     }
   }, [configInput]);
 
-  const addLog = (type: 'info' | 'success' | 'warning' | 'error', message: string, details?: any) => {
+  const addLog = (type: 'info' | 'success' | 'warning' | 'error', message: string, details?: unknown) => {
     const time = new Date().toLocaleTimeString();
     setLogs(prev => [{ timestamp: time, type, message, details }, ...prev]);
   };
@@ -65,7 +90,7 @@ export const Playground = () => {
         setJwtClaims(parsed);
         return parsed;
       }
-    } catch (e) {
+    } catch {
       setJwtClaims(null);
     }
     return null;
@@ -99,8 +124,8 @@ export const Playground = () => {
       } else {
         addLog('error', `Sync Rejected (HTTP ${res.status}): ${data.message || 'Unauthorized'}`, data);
       }
-    } catch (err: any) {
-      addLog('error', `Network Error during Sync: ${err.message}`);
+    } catch (err: unknown) {
+      addLog('error', `Network Error during Sync: ${getErrorMessage(err, 'Unknown network error', true)}`);
     } finally {
       setLoading(false);
     }
@@ -132,8 +157,8 @@ export const Playground = () => {
       } else {
         addLog('success', 'License Validation Status: ACTIVE & VALID!', data);
       }
-    } catch (err: any) {
-      addLog('error', `Network Error during Validation: ${err.message}`);
+    } catch (err: unknown) {
+      addLog('error', `Network Error during Validation: ${getErrorMessage(err, 'Unknown network error', true)}`);
     } finally {
       setLoading(false);
     }
@@ -151,7 +176,13 @@ export const Playground = () => {
 
     // --- SCENE SETUP ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#010206');
+    const disposeThemeReaction = reaction(
+      () => appStore.theme,
+      (theme) => {
+        scene.background = new THREE.Color(theme === 'dark' ? '#010206' : '#0f172a');
+      },
+      { fireImmediately: true }
+    );
 
     const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
     camera.position.set(0, 1.5, 4.5);
@@ -399,6 +430,7 @@ export const Playground = () => {
     window.addEventListener('resize', handleResize);
 
     return () => {
+      disposeThemeReaction();
       renderer.setAnimationLoop(null);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('pointermove', onPointerMove);
@@ -415,230 +447,136 @@ export const Playground = () => {
   }, []);
 
   return (
-    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: '#010206', fontFamily: "'Inter', sans-serif" }}>
+    <div className="vs-playground">
+      <Navbar />
+
       {/* 3D Canvas Background Container */}
-      <div ref={containerRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', zIndex: 1 }} />
+      <div ref={containerRef} className="vs-playground__canvas" />
 
       {/* Trikomi SDK Testing Interface Glass Overlay */}
-      <div style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        width: '100%',
-        height: '100%',
-        zIndex: 2,
-        pointerEvents: 'none',
-        display: 'flex',
-        padding: '2rem',
-        boxSizing: 'border-box',
-        gap: '2rem'
-      }}>
+      <div className="vs-playground__layout">
         {/* Left Control Panel: Config Input & Controls */}
-        <div style={{
-          width: '460px',
-          maxWidth: '100%',
-          background: 'rgba(5, 8, 17, 0.85)',
-          backdropFilter: 'blur(16px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: '16px',
-          padding: '1.5rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.2rem',
-          pointerEvents: 'auto',
-          boxShadow: '0 20px 50px rgba(0,0,0,0.6)',
-          overflowY: 'auto'
-        }}>
+        <div className="vs-playground__panel">
           <div>
-            <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#00f2fe', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
-              SDK LICENSE PLAYGROUND
-            </span>
-            <h2 style={{ margin: '0.3rem 0 0', fontSize: '1.4rem', fontWeight: 800, color: '#ffffff' }}>
+            <Badge variant="accent">SDK LICENSE PLAYGROUND</Badge>
+            <h2 style={{ margin: '0.65rem 0 0', fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)' }}>
               Trikomi License Tester
             </h2>
-            <p style={{ margin: '0.3rem 0 0', fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
-              Paste JS snippet from dashboard to test live domain normalization, JWT validation & offline fallbacks.
+            <p style={{ margin: '0.35rem 0 0', fontSize: '0.84rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Paste JS snippet from dashboard to test live domain normalization, JWT validation &amp; offline fallbacks.
             </p>
           </div>
 
           {/* JS Config Snippet Textarea */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#c084fc' }}>
-              Paste JS Config Snippet:
-            </label>
-            <textarea
-              rows={5}
-              value={configInput}
-              onChange={(e) => setConfigInput(e.target.value)}
-              style={{
-                width: '100%',
-                background: '#010206',
-                border: '1px solid rgba(255,255,255,0.15)',
-                borderRadius: '8px',
-                color: '#00f2fe',
-                fontFamily: "'Space Mono', monospace",
-                fontSize: '0.75rem',
-                padding: '0.75rem',
-                boxSizing: 'border-box',
-                resize: 'vertical',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Textarea
+            label="Paste JS Config Snippet"
+            rows={5}
+            className="vs-playground__code"
+            value={configInput}
+            onChange={(e) => setConfigInput(e.target.value)}
+          />
 
           {/* Extracted Key Badges */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
               <span>Extracted API Key:</span>
-              <strong style={{ color: extractedApiKey ? '#10b981' : '#ef4444' }}>
+              <strong style={{ color: extractedApiKey ? 'var(--status-success-text)' : 'var(--status-error-text)' }}>
                 {extractedApiKey ? `${extractedApiKey.slice(0, 16)}...` : 'Not Found'}
               </strong>
             </div>
-            <div style={{ fontSize: '0.7rem', color: 'rgba(255,255,255,0.5)', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
               <span>Offline JWT Fallback:</span>
-              <strong style={{ color: extractedJwt ? '#10b981' : '#6b7280' }}>
+              <strong style={{ color: extractedJwt ? 'var(--status-success-text)' : 'var(--text-subtle)' }}>
                 {extractedJwt ? 'Detected' : 'None'}
               </strong>
             </div>
           </div>
 
           {/* Domain Hostname Override Input */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <label style={{ fontSize: '0.75rem', fontWeight: 700, color: '#ffffff' }}>
-              Simulate Hostname / Domain:
-            </label>
-            <input
-              type="text"
-              value={domainInput}
-              onChange={(e) => setDomainInput(e.target.value)}
-              placeholder="e.g. localhost, mybrand.co.uk, test.com"
-              style={{
-                width: '100%',
-                background: '#010206',
-                border: '1px solid rgba(255,255,255,0.15)',
-                borderRadius: '8px',
-                color: '#ffffff',
-                fontSize: '0.8rem',
-                padding: '0.6rem 0.8rem',
-                boxSizing: 'border-box',
-                outline: 'none'
-              }}
-            />
-          </div>
+          <Input
+            label="Simulate Hostname / Domain"
+            type="text"
+            value={domainInput}
+            onChange={(e) => setDomainInput(e.target.value)}
+            placeholder="e.g. localhost, mybrand.co.uk, test.com"
+          />
 
           {/* Action Buttons */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem', marginTop: '0.4rem' }}>
-            <button
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', marginTop: '0.25rem' }}>
+            <Button
+              type="button"
+              variant="primary"
+              fullWidth
               onClick={handleRunFullTest}
               disabled={loading}
-              style={{
-                background: 'linear-gradient(135deg, #0071e3, #00f0ff)',
-                border: 'none',
-                color: '#000',
-                fontWeight: 800,
-                padding: '0.75rem',
-                borderRadius: '8px',
-                cursor: loading ? 'wait' : 'pointer',
-                fontSize: '0.85rem'
-              }}
             >
               {loading ? 'Running SDK Diagnostics...' : '🚀 Run Full SDK Test (Sync + Validate)'}
-            </button>
+            </Button>
 
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem' }}>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
                 onClick={handleSyncLicense}
                 disabled={loading}
-                style={{
-                  flex: 1,
-                  background: 'rgba(192, 132, 252, 0.1)',
-                  border: '1px solid rgba(192, 132, 252, 0.3)',
-                  color: '#c084fc',
-                  fontWeight: 700,
-                  padding: '0.6rem',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem'
-                }}
               >
                 1. Sync License
-              </button>
-              <button
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
                 onClick={handleValidateLicense}
                 disabled={loading}
-                style={{
-                  flex: 1,
-                  background: 'rgba(16, 185, 129, 0.1)',
-                  border: '1px solid rgba(16, 185, 129, 0.3)',
-                  color: '#10b981',
-                  fontWeight: 700,
-                  padding: '0.6rem',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontSize: '0.75rem'
-                }}
               >
                 2. Validate Token
-              </button>
+              </Button>
             </div>
           </div>
         </div>
 
         {/* Right Output Panel: Decoded Claims & Real-time Console Logs */}
-        <div style={{
-          flex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.2rem',
-          pointerEvents: 'auto',
-          maxWidth: '700px'
-        }}>
+        <div className="vs-playground__output">
           {/* JWT Claims Breakdown Card */}
           {jwtClaims && (
-            <div style={{
-              background: 'rgba(5, 8, 17, 0.85)',
-              backdropFilter: 'blur(16px)',
-              border: '1px solid rgba(0, 242, 254, 0.3)',
-              borderRadius: '16px',
-              padding: '1.2rem',
-              color: '#ffffff'
-            }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: '#00f2fe', letterSpacing: '0.1em', marginBottom: '0.8rem' }}>
+            <div className="vs-playground__panel" style={{ borderColor: 'var(--accent-cyan)' }}>
+              <div style={{ fontSize: '0.75rem', fontWeight: 800, color: 'var(--accent-cyan)', letterSpacing: '0.1em' }}>
                 🔑 DECODED ES256 TOKEN CLAIMS
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.8rem', fontSize: '0.75rem' }}>
-                <div style={{ background: '#010206', padding: '0.5rem 0.8rem', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.65rem' }}>Key ID (kid):</div>
-                  <strong style={{ color: '#c084fc' }}>{jwtClaims.kid || 'N/A'}</strong>
+              <div className="vs-playground__claims-grid">
+                <div className="vs-playground__claim-box">
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>Key ID (kid):</div>
+                  <strong style={{ color: 'var(--accent-2)' }}>{jwtClaims.kid || 'N/A'}</strong>
                 </div>
-                <div style={{ background: '#010206', padding: '0.5rem 0.8rem', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.65rem' }}>Trial Account (b):</div>
-                  <strong style={{ color: jwtClaims.b ? '#f59e0b' : '#10b981' }}>{jwtClaims.b ? 'YES (Trial)' : 'NO (Paid)'}</strong>
+                <div className="vs-playground__claim-box">
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>Trial Account (b):</div>
+                  <strong style={{ color: jwtClaims.b ? 'var(--status-warning-text)' : 'var(--status-success-text)' }}>
+                    {jwtClaims.b ? 'YES (Trial)' : 'NO (Paid)'}
+                  </strong>
                 </div>
-                <div style={{ background: '#010206', padding: '0.5rem 0.8rem', borderRadius: '6px', border: '1px solid rgba(255,255,255,0.05)' }}>
-                  <div style={{ color: 'rgba(255,255,255,0.4)', fontSize: '0.65rem' }}>Expires (e):</div>
-                  <strong style={{ color: '#00f2fe' }}>{jwtClaims.e ? new Date(jwtClaims.e * 1000).toLocaleDateString() : 'N/A'}</strong>
+                <div className="vs-playground__claim-box">
+                  <div style={{ color: 'var(--text-muted)', fontSize: '0.68rem' }}>Expires (e):</div>
+                  <strong style={{ color: 'var(--accent-cyan)' }}>
+                    {jwtClaims.e ? new Date(jwtClaims.e * 1000).toLocaleDateString() : 'N/A'}
+                  </strong>
                 </div>
               </div>
 
-              <div style={{ marginTop: '0.8rem', fontSize: '0.75rem' }}>
-                <div style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '0.3rem' }}>Allowed Domains (d):</div>
+              <div style={{ fontSize: '0.75rem' }}>
+                <div style={{ color: 'var(--text-muted)', marginBottom: '0.35rem' }}>Allowed Domains (d):</div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {jwtClaims.d?.map((dom: string, i: number) => (
-                    <span key={i} style={{ background: 'rgba(0, 242, 254, 0.1)', color: '#00f2fe', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid rgba(0, 242, 254, 0.2)', fontSize: '0.7rem' }}>
-                      {dom}
-                    </span>
+                    <Badge key={i} variant="accent">{dom}</Badge>
                   ))}
                 </div>
               </div>
 
-              <div style={{ marginTop: '0.8rem', fontSize: '0.75rem' }}>
-                <div style={{ color: 'rgba(255,255,255,0.5)', marginBottom: '0.3rem' }}>Granted Feature Codes (vst):</div>
+              <div style={{ fontSize: '0.75rem' }}>
+                <div style={{ color: 'var(--text-muted)', marginBottom: '0.35rem' }}>Granted Feature Codes (vst):</div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {jwtClaims.features?.map((code: string, i: number) => (
-                    <span key={i} style={{ background: 'rgba(236, 72, 153, 0.1)', color: '#ec4899', padding: '0.2rem 0.5rem', borderRadius: '4px', border: '1px solid rgba(236, 72, 153, 0.2)', fontSize: '0.7rem' }}>
-                      {code}
-                    </span>
+                    <Badge key={i}>{code}</Badge>
                   ))}
                 </div>
               </div>
@@ -646,50 +584,30 @@ export const Playground = () => {
           )}
 
           {/* Terminal Console Output */}
-          <div style={{
-            flex: 1,
-            background: 'rgba(1, 2, 6, 0.9)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '16px',
-            padding: '1.2rem',
-            display: 'flex',
-            flexDirection: 'column',
-            fontFamily: "'Space Mono', monospace",
-            overflow: 'hidden'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem', paddingBottom: '0.5rem', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-              <span style={{ fontSize: '0.7rem', fontWeight: 800, color: 'rgba(255,255,255,0.5)' }}>
+          <div className="vs-playground__panel vs-playground__console">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '0.65rem', borderBottom: '1px solid var(--border-subtle)' }}>
+              <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-muted)', letterSpacing: '0.06em' }}>
                 DIAGNOSTICS LOG CONSOLE
               </span>
-              <button
-                onClick={() => setLogs([])}
-                style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: '0.65rem', cursor: 'pointer' }}
-              >
+              <Button type="button" variant="ghost" size="sm" onClick={() => setLogs([])}>
                 Clear Log
-              </button>
+              </Button>
             </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.6rem', fontSize: '0.75rem' }}>
+            <div className="vs-playground__logs">
               {logs.length === 0 && (
-                <div style={{ color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>
-                  Ready. Paste JS config snippet and click "Run Full SDK Test" to initiate live diagnostics.
+                <div style={{ color: 'var(--text-subtle)', fontStyle: 'italic' }}>
+                  Ready. Paste JS config snippet and click &quot;Run Full SDK Test&quot; to initiate live diagnostics.
                 </div>
               )}
               {logs.map((log, idx) => (
-                <div key={idx} style={{
-                  padding: '0.5rem 0.75rem',
-                  borderRadius: '6px',
-                  background: log.type === 'error' ? 'rgba(239, 68, 68, 0.1)' : log.type === 'warning' ? 'rgba(245, 158, 11, 0.1)' : log.type === 'success' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.03)',
-                  borderLeft: `3px solid ${log.type === 'error' ? '#ef4444' : log.type === 'warning' ? '#f59e0b' : log.type === 'success' ? '#10b981' : '#00f2fe'}`
-                }}>
-                  <div style={{ display: 'flex', gap: '0.5rem', color: log.type === 'error' ? '#f87171' : log.type === 'warning' ? '#fbbf24' : log.type === 'success' ? '#34d399' : '#38bdf8' }}>
+                <div key={idx} className={`vs-playground__log ${log.type !== 'info' ? `vs-playground__log--${log.type}` : ''}`}>
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                     <span>[{log.timestamp}]</span>
                     <span>{log.message}</span>
                   </div>
                   {log.details && (
-                    <pre style={{ margin: '0.4rem 0 0', fontSize: '0.65rem', color: 'rgba(255,255,255,0.7)', overflowX: 'auto' }}>
-                      {JSON.stringify(log.details, null, 2)}
-                    </pre>
+                    <pre>{JSON.stringify(log.details, null, 2)}</pre>
                   )}
                 </div>
               ))}
@@ -699,4 +617,4 @@ export const Playground = () => {
       </div>
     </div>
   );
-};
+});

@@ -1,7 +1,9 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
+import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
+import { GlassCard } from '../../components/ui';
 
 // ── Data ────────────────────────────────────────────────────────────────────
 
@@ -82,143 +84,96 @@ export const WhyVictorShell = () => {
         <meta name="description" content="Why VictorShell wins: proprietary WebGPU engine, 9 products on one platform, 30-minute integration, India-built, and a ₹500Cr import substitution opportunity." />
       </Helmet>
 
+      <Navbar />
+
       {/* ── Hero ─────────────────────────────────────────────────────── */}
-      <section style={{
-        padding: '9rem 5% 6rem',
-        textAlign: 'center',
-        borderBottom: '1px solid var(--glass-border)',
-        background: 'radial-gradient(ellipse at 50% 0%, rgba(236,72,153,0.1) 0%, rgba(139,92,246,0.08) 40%, transparent 70%)',
-      }}>
-        <p style={{ fontSize: '0.7rem', fontFamily: "'Space Mono', monospace", letterSpacing: '3px', color: 'var(--accent-pink, #ec4899)', textTransform: 'uppercase', marginBottom: '1.5rem' }}>
+      <section className="vs-hero-banner">
+        <p className="vs-eyebrow vs-eyebrow--pink" style={{ marginBottom: '1.5rem' }}>
           The Case for VictorShell
         </p>
-        <h1 style={{
-          fontSize: 'clamp(2.8rem, 7vw, 5rem)',
-          fontFamily: "'Space Grotesk', sans-serif",
-          fontWeight: 800,
-          lineHeight: 1.05,
-          maxWidth: '900px',
-          margin: '0 auto 1.5rem',
-          color: 'var(--text-main)',
-        }}>
+        <h1 style={{ maxWidth: '900px' }}>
           Why the World's Brands<br />
-          <span style={{ background: 'linear-gradient(90deg, #ec4899, #8b5cf6, #3b82f6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <span style={{ background: 'linear-gradient(90deg, var(--accent-pink), var(--accent-purple), var(--accent-blue))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
             Choose VictorShell
           </span>
         </h1>
-        <p style={{ fontSize: '1.15rem', color: 'var(--text-secondary)', maxWidth: '620px', margin: '0 auto 3rem', lineHeight: 1.8 }}>
+        <p className="vs-hero-lead" style={{ maxWidth: '620px' }}>
           A proprietary WebGPU engine. Nine immersive products. Thirty-minute integration. Built in India for the world. This is what genuine platform thinking looks like.
         </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <Link to="/register" style={{ padding: '14px 32px', borderRadius: '8px', background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', color: 'white', textDecoration: 'none', fontWeight: 700, fontFamily: "'Space Mono', monospace", fontSize: '0.85rem' }}>
+        <div className="vs-row vs-row--center">
+          <Link to="/register" className="cta-button primary large">
             Start Free Trial
           </Link>
-          <Link to="/contact" style={{ padding: '14px 32px', borderRadius: '8px', border: '1px solid var(--glass-border)', color: 'var(--text-main)', textDecoration: 'none', fontWeight: 700, fontFamily: "'Space Mono', monospace", fontSize: '0.85rem' }}>
+          <Link to="/contact" className="cta-button secondary large">
             Talk to Sales
           </Link>
         </div>
       </section>
 
       {/* ── Market Stats ─────────────────────────────────────────────── */}
-      <section style={{ padding: '5rem 5%', background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid var(--glass-border)' }}>
-        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-          <p style={{ fontSize: '0.7rem', fontFamily: "'Space Mono', monospace", letterSpacing: '3px', color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'center', marginBottom: '3rem' }}>
+      <section className="vs-section-band">
+        <div className="vs-section-band-inner">
+          <p className="vs-eyebrow vs-eyebrow--center" style={{ marginBottom: '3rem' }}>
             Market Context
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '1.5rem' }}>
             {MARKET_STATS.map(s => (
-              <div key={s.label} style={{
-                background: 'var(--card-bg, rgba(255,255,255,0.03))',
-                border: '1px solid var(--glass-border)',
-                borderRadius: '12px',
-                padding: '2rem',
-                textAlign: 'center',
-              }}>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: "'Space Grotesk', sans-serif", background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '0.5rem' }}>
+              <GlassCard key={s.label} style={{ textAlign: 'center', padding: '2rem' }}>
+                <div style={{ fontSize: '2.5rem', fontWeight: 800, fontFamily: 'var(--font-display)', background: 'linear-gradient(135deg, var(--accent-pink), var(--accent-purple))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: '0.5rem' }}>
                   {s.value}
                 </div>
                 <p style={{ color: 'var(--text-main)', fontWeight: 600, fontSize: '0.9rem', marginBottom: '0.4rem', lineHeight: 1.4 }}>{s.label}</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.7rem', fontFamily: "'Space Mono', monospace" }}>{s.source}</p>
-              </div>
+                <p style={{ color: 'var(--text-muted)', fontSize: '0.72rem', fontFamily: 'var(--font-mono)', margin: 0 }}>{s.source}</p>
+              </GlassCard>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── 6 Reasons ────────────────────────────────────────────────── */}
-      <section style={{ padding: '5rem 5%' }}>
-        <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <p style={{ fontSize: '0.7rem', fontFamily: "'Space Mono', monospace", letterSpacing: '3px', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: '1rem' }}>
-            Six Reasons
-          </p>
-          <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: 'var(--text-main)', marginBottom: '4rem', lineHeight: 1.2 }}>
-            The VictorShell Advantage
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0' }}>
-            {WHY_ITEMS.map((item, i) => (
-              <div key={item.number} style={{
-                display: 'grid',
-                gridTemplateColumns: '80px 1fr',
-                gap: '2rem',
-                padding: '2.5rem 0',
-                borderBottom: i < WHY_ITEMS.length - 1 ? '1px solid var(--glass-border)' : 'none',
-                alignItems: 'start',
-              }}>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: '2rem', fontWeight: 800, color: 'rgba(255,255,255,0.08)', lineHeight: 1 }}>
-                  {item.number}
-                </div>
-                <div>
-                  <span style={{
-                    display: 'inline-block',
-                    fontSize: '0.6rem',
-                    fontFamily: "'Space Mono', monospace",
-                    fontWeight: 700,
-                    letterSpacing: '2px',
-                    color: '#ec4899',
-                    border: '1px solid rgba(236,72,153,0.3)',
-                    padding: '2px 10px',
-                    borderRadius: '999px',
-                    marginBottom: '0.75rem',
-                  }}>
-                    {item.tag}
-                  </span>
-                  <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.75rem', fontFamily: "'Space Grotesk', sans-serif" }}>
-                    {item.title}
-                  </h3>
-                  <p style={{ color: 'var(--text-secondary)', lineHeight: 1.9, fontSize: '0.95rem' }}>
-                    {item.body}
-                  </p>
-                </div>
+      <section className="vs-section" style={{ maxWidth: '1000px' }}>
+        <p className="vs-eyebrow">Six Reasons</p>
+        <h2 className="vs-section-title" style={{ marginBottom: '3rem' }}>
+          The VictorShell Advantage
+        </h2>
+        <div>
+          {WHY_ITEMS.map((item) => (
+            <div key={item.number} className="vs-reason-row">
+              <div className="vs-reason-num">{item.number}</div>
+              <div>
+                <span className="vs-tag-pill">{item.tag}</span>
+                <h3 className="vs-card-title" style={{ fontSize: '1.25rem' }}>{item.title}</h3>
+                <p className="vs-card-body" style={{ lineHeight: 1.85, fontSize: '0.95rem', margin: 0 }}>
+                  {item.body}
+                </p>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* ── Competitor Comparison ─────────────────────────────────────── */}
-      <section style={{ padding: '5rem 5%', background: 'rgba(255,255,255,0.01)', borderTop: '1px solid var(--glass-border)', borderBottom: '1px solid var(--glass-border)' }}>
-        <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
-          <p style={{ fontSize: '0.7rem', fontFamily: "'Space Mono', monospace", letterSpacing: '3px', color: 'var(--text-muted)', textTransform: 'uppercase', textAlign: 'center', marginBottom: '1rem' }}>
-            Competitive Landscape
-          </p>
-          <h2 style={{ textAlign: 'center', fontSize: 'clamp(1.8rem, 3vw, 2.5rem)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: 'var(--text-main)', marginBottom: '3rem' }}>
+      <section className="vs-section-band">
+        <div className="vs-section-band-inner" style={{ maxWidth: '1100px' }}>
+          <p className="vs-eyebrow vs-eyebrow--center">Competitive Landscape</p>
+          <h2 className="vs-section-title vs-section-title--center">
             VictorShell vs. The Market
           </h2>
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem' }}>
+          <div className="vs-comparison-wrap">
+            <table className="vs-comparison-table">
               <thead>
                 <tr>
-                  <th style={{ textAlign: 'left', padding: '1rem 1.25rem', color: 'var(--text-muted)', fontFamily: "'Space Mono', monospace", fontSize: '0.7rem', letterSpacing: '2px', borderBottom: '1px solid var(--glass-border)', fontWeight: 600 }}>FEATURE</th>
-                  <th style={{ textAlign: 'left', padding: '1rem 1.25rem', background: 'rgba(236,72,153,0.08)', borderRadius: '8px 8px 0 0', color: '#ec4899', fontFamily: "'Space Mono', monospace", fontSize: '0.7rem', letterSpacing: '2px', borderBottom: '1px solid rgba(236,72,153,0.3)', fontWeight: 700 }}>VICTORSHELL</th>
-                  <th style={{ textAlign: 'left', padding: '1rem 1.25rem', color: 'var(--text-muted)', fontFamily: "'Space Mono', monospace", fontSize: '0.7rem', letterSpacing: '2px', borderBottom: '1px solid var(--glass-border)', fontWeight: 600 }}>TYPICAL ALTERNATIVES</th>
+                  <th>FEATURE</th>
+                  <th className="vs-comparison-table__hl">VICTORSHELL</th>
+                  <th>TYPICAL ALTERNATIVES</th>
                 </tr>
               </thead>
               <tbody>
-                {COMPETITOR_TABLE.map((row, i) => (
-                  <tr key={row.feature} style={{ background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)' }}>
-                    <td style={{ padding: '1rem 1.25rem', color: 'var(--text-secondary)', borderBottom: '1px solid rgba(255,255,255,0.04)', fontWeight: 500 }}>{row.feature}</td>
-                    <td style={{ padding: '1rem 1.25rem', color: 'var(--text-main)', borderBottom: '1px solid rgba(255,255,255,0.04)', background: 'rgba(236,72,153,0.04)', fontWeight: 600 }}>{row.victorshell}</td>
-                    <td style={{ padding: '1rem 1.25rem', color: 'var(--text-muted)', borderBottom: '1px solid rgba(255,255,255,0.04)' }}>{row.others}</td>
+                {COMPETITOR_TABLE.map((row) => (
+                  <tr key={row.feature}>
+                    <td className="vs-comparison-table__feature">{row.feature}</td>
+                    <td className="vs-comparison-table__hl">{row.victorshell}</td>
+                    <td>{row.others}</td>
                   </tr>
                 ))}
               </tbody>
@@ -228,61 +183,51 @@ export const WhyVictorShell = () => {
       </section>
 
       {/* ── Global Impact ─────────────────────────────────────────────── */}
-      <section style={{ padding: '5rem 5%' }}>
-        <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem', alignItems: 'start', marginBottom: '4rem' }}>
-            <div>
-              <p style={{ fontSize: '0.7rem', fontFamily: "'Space Mono', monospace", letterSpacing: '3px', color: '#f59e0b', textTransform: 'uppercase', marginBottom: '1rem' }}>
-                🌍 Global Vision
-              </p>
-              <h2 style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: 'var(--text-main)', lineHeight: 1.2, marginBottom: '1.5rem' }}>
-                Engineering Excellence.<br />Global Scale.
-              </h2>
-              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.9, marginBottom: '1rem' }}>
-                We compete on pure technology and product excellence. Our mission is to build the world's most powerful, accessible 3D commerce infrastructure and deliver it seamlessly to brands across the globe — from independent boutiques to multinational retailers.
-              </p>
-              <p style={{ color: 'var(--text-secondary)', lineHeight: 1.9 }}>
-                By focusing on deep-tech R&D rather than agency services, we provide the tools that enable every brand to show, not just tell.
-              </p>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-              {GLOBAL_IMPACT.map(item => (
-                <div key={item.title} style={{
-                  background: 'var(--card-bg, rgba(255,255,255,0.03))',
-                  border: '1px solid var(--glass-border)',
-                  borderRadius: '12px',
-                  padding: '1.5rem',
-                }}>
-                  <div style={{ fontSize: '1.5rem', marginBottom: '0.75rem' }}>{item.icon}</div>
-                  <h4 style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '0.5rem', fontFamily: "'Space Grotesk', sans-serif" }}>{item.title}</h4>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.7 }}>{item.body}</p>
-                </div>
-              ))}
-            </div>
+      <section className="vs-section">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '3rem', alignItems: 'start' }}>
+          <div>
+            <p className="vs-eyebrow" style={{ color: 'var(--status-warning-text)' }}>
+              🌍 Global Vision
+            </p>
+            <h2 className="vs-section-title">
+              Engineering Excellence.<br />Global Scale.
+            </h2>
+            <p className="vs-solution-desc" style={{ marginBottom: '1rem' }}>
+              We compete on pure technology and product excellence. Our mission is to build the world's most powerful, accessible 3D commerce infrastructure and deliver it seamlessly to brands across the globe — from independent boutiques to multinational retailers.
+            </p>
+            <p className="vs-solution-desc" style={{ marginBottom: 0 }}>
+              By focusing on deep-tech R&amp;D rather than agency services, we provide the tools that enable every brand to show, not just tell.
+            </p>
+          </div>
+          <div className="vs-impact-grid">
+            {GLOBAL_IMPACT.map(item => (
+              <GlassCard key={item.title} style={{ padding: '1.5rem' }}>
+                <div className="vs-card-icon--sm">{item.icon}</div>
+                <h4 className="vs-card-title" style={{ fontSize: '0.9rem', marginBottom: '0.5rem' }}>{item.title}</h4>
+                <p className="vs-card-body" style={{ fontSize: '0.82rem', lineHeight: 1.65, margin: 0 }}>{item.body}</p>
+              </GlassCard>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ── Final CTA ─────────────────────────────────────────────────── */}
-      <section style={{
-        padding: '6rem 5%',
-        textAlign: 'center',
-        borderTop: '1px solid var(--glass-border)',
-        background: 'radial-gradient(ellipse at 50% 100%, rgba(139,92,246,0.1) 0%, transparent 70%)',
-      }}>
-        <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', fontFamily: "'Space Grotesk', sans-serif", fontWeight: 800, color: 'var(--text-main)', marginBottom: '1rem' }}>
-          The Question Isn't <em>Why</em> VictorShell.
-        </h2>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1.1rem', maxWidth: '540px', margin: '0 auto 3rem', lineHeight: 1.8 }}>
-          The question is how much longer you can afford to let your competitors impress customers with 3D while you show them flat images.
-        </p>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <Link to="/register" style={{ padding: '14px 32px', borderRadius: '8px', background: 'linear-gradient(135deg, #ec4899, #8b5cf6)', color: 'white', textDecoration: 'none', fontWeight: 700, fontFamily: "'Space Mono', monospace", fontSize: '0.85rem' }}>
-            Start Free — No Card Required
-          </Link>
-          <Link to="/about-us" style={{ padding: '14px 32px', borderRadius: '8px', border: '1px solid var(--glass-border)', color: 'var(--text-main)', textDecoration: 'none', fontWeight: 700, fontFamily: "'Space Mono', monospace", fontSize: '0.85rem' }}>
-            Our Story →
-          </Link>
+      <section className="vs-section-band" style={{ borderBottom: 'none', textAlign: 'center', background: 'radial-gradient(ellipse at 50% 100%, var(--accent-bg-subtle) 0%, transparent 70%)' }}>
+        <div className="vs-section--narrow" style={{ margin: '0 auto' }}>
+          <h2 className="vs-section-title">
+            The Question Isn't <em>Why</em> VictorShell.
+          </h2>
+          <p className="vs-solution-desc" style={{ maxWidth: '540px', margin: '0 auto 2.5rem' }}>
+            The question is how much longer you can afford to let your competitors impress customers with 3D while you show them flat images.
+          </p>
+          <div className="vs-row vs-row--center">
+            <Link to="/register" className="cta-button primary large">
+              Start Free — No Card Required
+            </Link>
+            <Link to="/about-us" className="cta-button secondary large">
+              Our Story →
+            </Link>
+          </div>
         </div>
       </section>
 

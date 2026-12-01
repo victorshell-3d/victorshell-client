@@ -5,12 +5,13 @@ export const HeroBackground = () => {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!mountRef.current) return;
+    const mountEl = mountRef.current;
+    if (!mountEl) return;
 
     const canvas = document.createElement('canvas');
     canvas.id = 'hero-canvas';
     canvas.className = 'hero-canvas';
-    mountRef.current.appendChild(canvas);
+    mountEl.appendChild(canvas);
 
     const scene = new THREE.Scene();
     scene.fog = new THREE.FogExp2(0x03050c, 0.015);
@@ -160,8 +161,8 @@ export const HeroBackground = () => {
       pTexture.dispose();
       renderer.dispose();
       
-      if (mountRef.current && canvas) {
-        mountRef.current.removeChild(canvas);
+      if (mountEl && canvas.parentNode === mountEl) {
+        mountEl.removeChild(canvas);
       }
     };
   }, []);

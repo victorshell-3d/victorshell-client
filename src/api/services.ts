@@ -28,6 +28,16 @@ export const publicApi = {
   getServices: () => apiClient.get('/public/services'),
 };
 
+export interface VerifySubscriptionPaymentPayload {
+  plan_id: string | number;
+  cycle: string;
+  parent_subscription_id?: string | number;
+  razorpay_order_id?: string;
+  razorpay_subscription_id?: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
 export const userApi = {
   getMyServices: () => apiClient.get('/user/my-services'),
   getInvoices: () => apiClient.get('/user/invoices'),
@@ -38,7 +48,7 @@ export const userApi = {
   generateApiKey: (domains: string[], subscription_id: number) => apiClient.post('/user/api-keys/generate', { domains, subscription_id }),
   deleteApiKey: (keyId: string | number) => apiClient.delete(`/user/api-keys/${keyId}`),
   createSubscriptionOrder: (planId: number, cycle: string) => apiClient.post('/user/subscriptions/order', { plan_id: planId, cycle }),
-  verifySubscriptionPayment: (paymentData: any) => apiClient.post('/user/subscriptions/verify', paymentData),
+  verifySubscriptionPayment: (paymentData: VerifySubscriptionPaymentPayload) => apiClient.post('/user/subscriptions/verify', paymentData),
   activateTrial: (planId: number) => apiClient.post('/user/subscriptions/trial', { plan_id: planId }),
   createExtraSeatOrder: (subscriptionId: string | number) => 
     apiClient.post(`/user/subscriptions/${subscriptionId}/extra-seat/order`),
