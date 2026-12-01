@@ -142,7 +142,7 @@
   background: var(--card-bg);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-lg);
-  padding: 1.75rem;
+  padding: var(--card-pad);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   box-shadow: var(--card-shadow);
@@ -713,7 +713,7 @@
 .vs-page {
   width: 100%;
   margin: 0 auto;
-  padding: 7.5rem 5% 4rem;
+  padding: clamp(6.25rem, 8vw, 7.5rem) var(--section-pad-x) var(--space-16);
   min-height: 70vh;
 }
 .vs-page--sm { max-width: 640px; }
@@ -743,18 +743,20 @@
 .vs-stack {
   display: flex;
   flex-direction: column;
+  gap: var(--space-5);
 }
-.vs-stack--sm { gap: 0.75rem; }
-.vs-stack--md { gap: 1.25rem; }
-.vs-stack--lg { gap: 2rem; }
+.vs-stack--sm { gap: var(--space-3); }
+.vs-stack--md { gap: var(--space-5); }
+.vs-stack--lg { gap: var(--space-8); }
 
 .vs-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-4);
 }
-.vs-row--sm { gap: 0.5rem; }
-.vs-row--md { gap: 1rem; }
+.vs-row--sm { gap: var(--space-2); }
+.vs-row--md { gap: var(--space-4); }
 .vs-row--between { justify-content: space-between; }
 .vs-row--end { justify-content: flex-end; }
 .vs-row--center { justify-content: center; }
@@ -770,8 +772,10 @@
 .hero-section {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
+  padding: clamp(7rem, 11vh, 8.5rem) 0 var(--space-16);
 }
 
 @media (max-width: 992px) {
@@ -784,13 +788,13 @@
   .hero-section {
     min-height: 100svh;
     height: auto;
-    padding: 6.75rem 0 6rem;
+    padding: clamp(7.25rem, 12vh, 8.25rem) 0 var(--space-12);
   }
 }
 
 @media (max-width: 480px) {
   .hero-section {
-    padding: 6.75rem 0 6.25rem;
+    padding: 7.25rem 0 var(--space-10);
   }
 }
 .hero-renderer {
@@ -809,15 +813,16 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 .hero-dock-label {
-  font-size: 0.45rem;
+  font-size: 0.5rem;
+  line-height: 1;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--text-secondary);
+  color: var(--text-main);
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 .hero-dock-input {
   position: absolute;
@@ -834,20 +839,24 @@
 .vs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 1.75rem;
+  gap: var(--space-6);
+}
+.vs-grid > *,
+.vs-grid-2 > * {
+  min-width: 0;
 }
 
 .vs-grid-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 4rem);
   align-items: center;
 }
 
 @media (max-width: 900px) {
   .vs-grid-2 {
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
   }
 }
 
@@ -918,7 +927,7 @@
 
 /* ── Company / Marketing Page Utilities ──────────────────────────────────── */
 .vs-hero-banner {
-  padding: 9rem 5% 5rem;
+  padding: clamp(6.75rem, 10vw, 9rem) var(--section-pad-x) clamp(3rem, 6vw, 5rem);
   text-align: center;
   border-bottom: 1px solid var(--border-subtle);
   background: radial-gradient(ellipse at 50% 0%, var(--accent-bg-subtle) 0%, transparent 70%);
@@ -965,8 +974,8 @@
   margin-top: 4px;
 }
 .vs-section {
-  padding: 5rem 5%;
-  max-width: 1280px;
+  padding: var(--section-pad-y) var(--section-pad-x);
+  max-width: var(--container-max);
   margin: 0 auto;
 }
 .vs-section--narrow {
@@ -974,13 +983,13 @@
   text-align: center;
 }
 .vs-section-band {
-  padding: 5rem 5%;
+  padding: var(--section-pad-y) var(--section-pad-x);
   background: var(--bg-subtle);
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
 }
 .vs-section-band-inner {
-  max-width: 1280px;
+  max-width: var(--container-max);
   margin: 0 auto;
 }
 .vs-eyebrow {
@@ -1034,6 +1043,9 @@
   color: var(--text-secondary);
   line-height: 1.8;
 }
+.vs-card-body + .vs-card-body {
+  margin-top: var(--space-2);
+}
 
 .vs-icon-box {
   width: 56px;
@@ -1063,25 +1075,25 @@
 
 @media (max-width: 640px) {
   .vs-page {
-    padding: 6.5rem 1rem 3rem;
+    padding: 6.25rem var(--section-pad-x) var(--space-12);
   }
   .vs-hero-banner {
-    padding: 7.5rem 1rem 3.5rem;
+    padding: 6.75rem var(--section-pad-x) var(--space-12);
   }
   .vs-section,
   .vs-section-band {
-    padding: 3.5rem 1rem;
+    padding: var(--space-12) var(--section-pad-x);
   }
   .vs-card {
-    padding: 1.25rem;
+    padding: var(--card-pad);
   }
   .vs-modal {
-    padding: 1.25rem;
+    padding: var(--space-5);
   }
   .vs-toast {
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-4);
   }
 }
 
@@ -1218,10 +1230,10 @@
   pointer-events: none;
   max-width: 1380px;
   margin: 0 auto;
-  padding: 6.5rem 5% 3rem;
+  padding: clamp(5.75rem, 8vw, 6.5rem) var(--section-pad-x) var(--space-12);
   display: grid;
-  grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: minmax(min(100%, 320px), 460px) minmax(0, 1fr);
+  gap: var(--space-6);
   min-height: 100vh;
   align-items: start;
 }

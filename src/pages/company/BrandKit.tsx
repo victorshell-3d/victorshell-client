@@ -68,7 +68,7 @@ export const BrandKit: React.FC = observer(() => {
 
       <Navbar />
 
-      <main style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '7.5rem 5% 5rem' }}>
+      <main style={{ maxWidth: '1200px', width: '100%', margin: '0 auto', padding: 'clamp(6.25rem, 8vw, 7.5rem) var(--section-pad-x) var(--space-16)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '3rem' }}>
           <div>
             <Link to="/" style={{ color: 'var(--text-muted)', textDecoration: 'none', fontSize: '0.9rem', display: 'inline-block', marginBottom: '1rem' }}>
@@ -110,7 +110,7 @@ export const BrandKit: React.FC = observer(() => {
         {/* 2. Color Palette */}
         <section style={{ marginBottom: '3.5rem' }}>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>2. Color Tokens (Live from CSS)</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1.25rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 220px), 1fr))', gap: '1.25rem' }}>
             {COLOR_TOKENS.map((c) => (
               <div key={c.name} className="glass-card" style={{ padding: '1.25rem' }}>
                 <div
@@ -162,7 +162,7 @@ export const BrandKit: React.FC = observer(() => {
         {/* 4. UI Kit Components */}
         <section style={{ marginBottom: '3.5rem' }}>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>4. Buttons, Badges & Cards</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '1.5rem' }}>
             <GlassCard>
               <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
                 <Badge>DEFAULT</Badge>
@@ -194,7 +194,7 @@ export const BrandKit: React.FC = observer(() => {
         {/* 5. Form Controls, Tabs & Alerts */}
         <section style={{ marginBottom: '3.5rem' }}>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>5. Inputs, Tabs & Alerts</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '1.5rem' }}>
             <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <Input label="API Key Label" placeholder="e.g. Production Storefront" />
               <div>
@@ -225,7 +225,7 @@ export const BrandKit: React.FC = observer(() => {
         {/* 7. 3D Configurator Controls */}
         <section>
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1.25rem' }}>7. 3D Configurator Controls</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: '1.5rem' }}>
             <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               <div>
                 <div className="vs-label" style={{ marginBottom: '0.6rem' }}>Floating Viewport Toolbar</div>

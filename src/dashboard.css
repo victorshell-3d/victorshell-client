@@ -443,9 +443,9 @@ button, input, textarea, select {
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem;
-  margin-bottom: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-8);
+  margin-bottom: var(--space-12);
 }
 
 .stat-card {
@@ -691,11 +691,11 @@ button, input, textarea, select {
   }
 
   .dashboard-content {
-    padding: 1.25rem;
+    padding: var(--space-5);
   }
 
   .settings-card {
-    padding: 1.5rem;
+    padding: var(--space-6);
   }
 
   .mobile-close, .mobile-toggle {

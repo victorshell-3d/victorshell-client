@@ -462,83 +462,6 @@ export const Hero = () => {
       {/* Mobile Scroll Safe Zone (bottom 30%) */}
       <div className="mobile-scroll-zone" />
 
-      <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
-        {/* Collapse/Expand Toggle Button */}
-        <button
-          className="configurator-toggle"
-          onClick={() => setShowControls(!showControls)}
-          title={showControls ? "Hide Controls" : "Show Controls"}
-        >
-          {showControls ? '❯' : '❮'}
-        </button>
-
-        {/* Ring Metal Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Metal</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{ background: ringMetalColor }}
-            title="Ring Metal Color"
-          >
-            <input
-              type="color"
-              value={ringMetalColor}
-              onChange={(e) => handleMetalColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Box Velvet Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Velvet</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{ background: boxVelvetColor }}
-            title="Box Velvet Color"
-          >
-            <input
-              type="color"
-              value={boxVelvetColor}
-              onChange={(e) => handleBoxVelvetColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Diamond Color Picker */}
-        <div className="hero-dock-item">
-          <span className="hero-dock-label">Stone</span>
-          <label
-            className="color-swatch-picker-label active"
-            style={{
-              background: diamondColor === '#ffffff'
-                ? 'radial-gradient(circle, #ffffff 0%, #e0e0e0 70%, #b0b0b0 100%)'
-                : diamondColor
-            }}
-            title="Diamond Color"
-          >
-            <input
-              type="color"
-              value={diamondColor}
-              onChange={(e) => handleDiamondColorChange(e.target.value)}
-              className="hero-dock-input"
-            />
-          </label>
-        </div>
-
-        {/* Action Buttons */}
-        <div className="hero-dock-divider">
-          <button
-            className="configurator-tab active"
-            onClick={toggleLid}
-            title={isLidOpen ? "Close Box" : "Open Box"}
-          >
-            {isLidOpen ? "C" : "O"}
-          </button>
-        </div>
-      </div>
-
       <div className="hero-container">
         <div className="hero-content">
           <h1 className="hero-title">
@@ -563,8 +486,92 @@ export const Hero = () => {
           </div>
         </div>
 
-        {/* Transparent visual area overlay matching grid layout column */}
-        <div className="hero-visual" style={{ pointerEvents: 'none', height: '500px' }} />
+        {/* Product preview column spacer for desktop 3D framing */}
+        <div className="hero-visual" aria-hidden="true" />
+      </div>
+
+      {/* Material Color Controls — vertically docked to the right side of the hero product preview */}
+      <div className={`configurator-controls ${showControls ? '' : 'collapsed'}`}>
+        {/* Collapse/Expand Toggle Tab on Left Edge */}
+        <button
+          type="button"
+          className="configurator-toggle"
+          onClick={() => setShowControls(!showControls)}
+          title={showControls ? "Hide Controls" : "Show Controls"}
+          aria-expanded={showControls}
+          aria-label={showControls ? "Hide Material Controls" : "Show Material Controls"}
+        >
+          {showControls ? '❯' : '❮'}
+        </button>
+
+        <div className="configurator-controls__items">
+          {/* Ring Metal Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Metal</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{ background: ringMetalColor }}
+              title="Ring Metal Color"
+            >
+              <input
+                type="color"
+                value={ringMetalColor}
+                onChange={(e) => handleMetalColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Box Velvet Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Velvet</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{ background: boxVelvetColor }}
+              title="Box Velvet Color"
+            >
+              <input
+                type="color"
+                value={boxVelvetColor}
+                onChange={(e) => handleBoxVelvetColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Diamond Color Picker */}
+          <div className="hero-dock-item">
+            <span className="hero-dock-label">Stone</span>
+            <label
+              className="color-swatch-picker-label active"
+              style={{
+                background: diamondColor === '#ffffff'
+                  ? 'radial-gradient(circle, #ffffff 0%, #e0e0e0 70%, #b0b0b0 100%)'
+                  : diamondColor
+              }}
+              title="Diamond Color"
+            >
+              <input
+                type="color"
+                value={diamondColor}
+                onChange={(e) => handleDiamondColorChange(e.target.value)}
+                className="hero-dock-input"
+              />
+            </label>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="hero-dock-divider">
+            <button
+              type="button"
+              className="configurator-tab active"
+              onClick={toggleLid}
+              title={isLidOpen ? "Close Box" : "Open Box"}
+            >
+              {isLidOpen ? "C" : "O"}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   );

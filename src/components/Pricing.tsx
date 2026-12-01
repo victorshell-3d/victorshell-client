@@ -322,7 +322,7 @@ export const Pricing = observer(() => {
 
         {/* Global Synergy & Licensing Policy Footer */}
         <div style={{ 
-          marginTop: '64px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '32px',
+          marginTop: '64px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: '32px',
         }} className="reveal">
           <div className="specs-container" style={{ padding: '40px', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg, transparent, var(--accent-blue), transparent)' }}></div>
